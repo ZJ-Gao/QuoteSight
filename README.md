@@ -12,7 +12,7 @@ For researchers with a folder full of papers and an argument that is still takin
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square&logo=windows&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)
 ![Local](https://img.shields.io/badge/index-fully_local-0A84FF?style=flat-square)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue?style=flat-square)](LICENSE)
 
 **English** · [中文](README.zh.md)
 
@@ -221,4 +221,4 @@ The character-level matching of quotes to the PDF text layer follows the selecti
 
 ## License
 
-Released under the [MIT License](LICENSE), © 2026 ZJ-Gao. The models and libraries above have their own licenses.
+© 2026 ZJ-Gao. Released under the [GNU Affero General Public License v3.0](LICENSE) or any later version: you may use, change and share it, including commercially, but if you share a changed version, or offer one to others as a network service, you must make its source available under the same license. Versions released before 2026-12-08 remain under the MIT License. The models and libraries above have their own licenses.

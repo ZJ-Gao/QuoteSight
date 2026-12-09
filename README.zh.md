@@ -12,7 +12,7 @@
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square&logo=windows&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)
 ![Local](https://img.shields.io/badge/索引-完全本地-0A84FF?style=flat-square)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue?style=flat-square)](LICENSE)
 
 [English](README.md) · **中文**
 
@@ -221,4 +221,4 @@ QuoteSight 不接入笔记软件。如果想从结果直接打开自己的笔记
 
 ## 许可证
 
-本项目以 [MIT 许可证](LICENSE) 开源，© 2026 ZJ-Gao。上面用到的模型和第三方库各有自己的许可。
+© 2026 ZJ-Gao。本项目以 [GNU Affero 通用公共许可证 v3.0](LICENSE) 或任何更新版本开源：可以使用、修改和分享，也可以商用，但如果分发修改后的版本，或把它作为网络服务提供给别人用，就必须以同一许可证公开源代码。2026-12-08 之前发布的版本仍按 MIT 许可证。上面用到的模型和第三方库各有自己的许可。
