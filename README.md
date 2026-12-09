@@ -4,9 +4,9 @@
 
 # QuoteSight
 
-**See the real sentence that backs up your claim**
+**Every answer the AI gives you, backed by a sentence you can see in your own PDFs**
 
-For researchers with a folder full of papers and an argument that is still taking shape.
+When you write, the draining part is remembering which paper made a point and digging through your PDFs to find it. When you read something you lack the background for, like a financial report, a report on an industry new to you or a book in another language, just getting started can feel daunting. With the AI alongside, it is like having a buddy who gets into the flow with you.
 
 ![macOS](https://img.shields.io/badge/macOS-Apple_Silicon_%7C_Intel-000000?style=flat-square&logo=apple&logoColor=white)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square&logo=windows&logoColor=white)
@@ -16,36 +16,125 @@ For researchers with a folder full of papers and an argument that is still takin
 
 **English** · [中文](README.zh.md)
 
-[Before you start](#before-you-start) · [Install](#install) · [Use](#use) · [How it works](#how-it-works) · [Size and speed](#size-and-speed) · [Privacy](#data-and-privacy)
+[Why QuoteSight](#the-ai-says-a-paper-supports-your-point-show-me-where) · [Use](#use) · [Workspaces](#workspaces-organize-papers-by-the-work-you-use-them-for) · [Install](#install) · [Privacy](#data-and-privacy) · [More details](#more-details)
 
 </div>
 
-You have hundreds of papers on your computer, and you are writing the introduction or discussion of a paper. You know roughly what you want to argue, but not which paper says it, let alone which paragraph or sentence. Keyword search often misses it because the paper puts it in other words, and opening PDFs one by one can take hours.
+## The AI says a paper supports your point. Show me where.
 
-QuoteSight first indexes the PDFs on your computer by keyword and by meaning. An AI agent you already use (Claude Code or Codex) can then search them with your half-formed argument and pick out the sentences that support or refute it. Each quote opens on its PDF page with the sentence highlighted, so you can check it against the original.
+You want to make a point in your introduction or discussion, and you half remember a few papers that said something like it. Going back through them one by one to find which paper, and which sentence, takes a lot of mental effort. AI can now read for you, but when it says a paper supports your point, can you take its word for it?
+
+QuoteSight gives the AI a framework to work in. Every answer rests on original sentences from your own papers, and a click opens each one highlighted on its page of your local PDF, so you can run the quality check yourself. QuoteSight also reads papers with you, so close reading becomes more interactive and less of a chore. We want reading and writing papers to feel a little happier: in a process that can easily become a grind, the back-and-forth, even with an AI, makes digging for knowledge fun.
+
+<p align="center"><img src="Assets/workspace-map.en.png" width="100%" alt="QuoteSight at a glance: folders feed a workspace, where you close read papers and search a topic, and see both on one PDF"></p>
+
+<!-- Demo video: the same walkthrough recorded in the English and the Chinese interface. -->
 
 https://github.com/user-attachments/assets/5e7a2aed-259a-4060-b3ab-354cf21326fa
 
-- **Start from a vague idea**: write the argument the way you would say it, and the agent turns it into a few precise searches.
-- **Spend fewer tokens**: because your library is indexed first, the agent reads only the few dozen most relevant passages instead of whole PDFs. A full search often costs fewer tokens than having the agent read one long paper.
-- **Check every quote**: QuoteSight matches each quote against the PDF text. A quote it cannot find anywhere is dropped, and a close but imperfect match is marked *unverified*.
-- **Keep your files local**: the index stays on your computer, and your PDFs are only read, never changed. Only precise search sends your argument and the selected passages to Anthropic or OpenAI.
-- **Simple setup**: run one installer, answer four questions, then double-click *Start*.
+## Use
 
-## Before you start
+Once it is [installed](#install), double-click *Start* (or run `quotesight-app`), and QuoteSight opens in your browser. Pick a workspace at the top left, then one of the two tasks in the middle of the top bar.
+
+### Close read a paper
+
+Choose **Close read** and click a paper in the list on the left. Before the AI has read it, the middle column says what a close read does and estimates the tokens it will use, and the PDF on the right has no marks yet.
+
+<img src="Assets/use/closeread-1-before.en.png" width="100%" alt="Before a close read: the paper is open on the right, and the middle column shows the Close read button with a token estimate">
+
+Click **Close read**. The AI reads the whole paper once (this 21-page paper took under a minute) and writes the **Intro** card, laid out the way you would brief a colleague:
+
+- **The bold line at the top**: what the paper finds, in one sentence.
+- **Question**: the problem it takes on and why it matters.
+- **Data** and **Methods**: what it works from, with each method under its standard name, so the same method carries the same tag across papers.
+- **Main findings** and **How it builds its case**: each item links to the highlights it rests on. Click a page link to jump to the passage.
+- **Questions to check**: limitations and points worth comparing with other work.
+
+The paper also gets topic tags, shown above the tabs, which you can edit.
+
+<img src="Assets/use/closeread-2-intro.en.png" width="100%" alt="After a close read: the Intro tab shows the one-line summary, the question and the data; the paper has new topic tags">
+
+The **Highlights** tab lists every passage the AI marked, in three kinds: **core claim** (amber, solid underline), **method and evidence** (green, dashed) and **notable** (purple, dotted), each with a key point and a note. Click one, and the PDF scrolls to the same sentence, highlighted in the same style. The buttons above the list show one kind at a time, and the **Terms** tab explains the technical terms in the paper.
+
+<img src="Assets/use/closeread-3-highlights.en.png" width="100%" alt="The Highlights tab: the first core claim is selected in the middle, and the same sentences are underlined in amber on the PDF page, enlarged in the inset">
+
+A close read costs tokens once. Opening the paper again is free, and your own notes and highlights stay with it.
+
+### Search a topic
+
+Choose **Search a topic**, type your argument the way you would say it, for example "machine learning can predict reservoir quality from well data", and press Enter. Pick how the search runs in the menu next to the search box:
+- **Claude** or **Codex**: precise, about one to two minutes per search.
+- **Quick**: no agent, one to two seconds and no tokens. The embedding model marks the most relevant sentences instead.
+
+The agent searches your scope from several angles. If the first round finds fewer papers than your limit, it runs a second round with new wording and then stops. It does not pad the list: if only twelve papers bear on the argument, you get twelve.
+
+Each paper on the left shows how its quotes bear on your argument (*supports*, *refutes* or *context*) and a relevance score out of 10. Click a paper to read its quotes in the middle, and click a quote to see it highlighted on the PDF. Every quote is checked against the original text: a quote that cannot be found there is removed, and a close but imperfect match is marked *unverified*.
+
+<p align="center"><img src="Assets/use/search-quote.en.png" width="100%" alt="A search for machine learning and reservoir quality: papers with relevance scores on the left, quotes labeled supports in the middle, and the clicked quote underlined on the PDF page, enlarged in the inset"></p>
+
+### When a paper you expected is missing, or too low
+
+- **More related papers** (bottom of the left column) lists the next papers in the search ranking and uses no tokens. Choose **Add to results** on one and the agent reads the whole paper, picks its relevant quotes and labels each as supports, refutes or context. Papers added this way stay in that search's history.
+- **Read more quotes** (middle column) asks the agent for more quotes from the open paper. Enter a number, or leave it empty and the agent decides how many.
+- **★ More relevant**: click it when a paper is more relevant than its place suggests. The agent reads more quotes from it, then the ranking is recalculated. Papers similar to it move up, and a green or red arrow on each card shows how many places it moved. The paper's own place depends on how relevant its new quotes are, so the mark does not put it first by itself.
+
+### Mark your own highlights
+
+Select text on the PDF page, then click *supports*, *refutes* or *context* in the bar above the PDF (or in the menu at the selection). The highlight is saved in that color, so you can mark passages by how they bear on your argument and find them again later. With nothing selected, click a color to change that color and its opacity. Highlights also work on accepted manuscripts, where line numbers run through the text.
+
+### Not only papers: change the close-read prompt
+
+Each workspace can have its own close-read prompt. Open the scope menu at the top left, choose **Library and projects…**, and click **Close-read prompt** on the workspace. It has two texts: **Highlights** decides what the AI marks, and **Introduction card** decides what the card covers. Change the focus, for example to revenue, risk and guidance in a financial report, or to the argument of each chapter in a book. The format of the answer stays the same, so the highlights and the card work as before. **Built-in prompt** brings back the original, and a new prompt applies to the files you close-read after you save it.
+
+<p align="center"><img src="Assets/use/prompt-editor.en.png" width="60%" alt="The workspace card with its Close-read prompt button, and the prompt editor below it with the Highlights and Introduction card tabs"></p>
+
+## Workspaces: organize papers by the work you use them for
+
+<!-- GIF: create a workspace, add a folder, write a tag rule, narrow the scope. -->
+
+Folders are where your papers are stored, and a workspace is where you use them. Set up one workspace for each piece of work, such as a thesis chapter or a project, and add as many of your folders as it needs. Inside a workspace you can tag papers yourself or let keyword rules tag them, much as you would in Zotero. The scope next to the workspace then decides which papers the AI reads. A narrower scope gives more focused answers and uses fewer tokens.
+
+QuoteSight also works alongside search tools such as Elicit or Consensus, which find published papers across the web. Download the papers you find there into a workspace folder, and they are indexed with the rest of your library.
+
+## Two tasks on the same PDF
+
+<!-- GIF 1: close read a paper (introduction card, highlights, add a term). GIF 2: search a topic and click a quote. GIF 3: overlay the search on the close read. -->
+
+- **Close read, like a reading group.** The AI writes a short introduction to the paper and highlights its core claims, its methods and the passages worth noticing, each with a note. Terms you want to learn go into a vocabulary list. Feel free to make your own highlights and notes there too.
+- **Search a topic.** Type your idea the way you would say it. The AI turns it into a few precise searches and returns verbatim quotes that support it, refute it or give context, each with its source.
+- **Both at once.** While close reading a paper, overlay the quotes an earlier search took from it, and see at a glance how the paper bears on your argument.
+- **Not only papers.** Rewrite a workspace's close-read prompt, and QuoteSight can read a financial report, a report on an industry new to you, a book in another language or anything else you are curious about but hesitant to start, with highlights and an introduction that focus on what matters in that kind of text. See [Change the close-read prompt](#not-only-papers-change-the-close-read-prompt).
+
+## Why you can trust it, and why it saves tokens
+
+- **Quotes are original sentences.** QuoteSight matches each quote against the PDF text. A quote it cannot find is dropped, and a close but imperfect match is marked *unverified*. Click a quote to see it highlighted on its page.
+- **The index costs no tokens.** It is built on your computer, by keyword and by meaning. Your PDFs are only read, not changed.
+- **The AI reads only what is relevant.** A search hands the AI only the few dozen passages that bear on your question. As a result, a full search often uses fewer tokens than an agent reading one long paper. A close read costs tokens once per paper, and opening it again is free.
+- **Your files stay local.** Only the AI features send text out, through your own Claude Code or Codex login (or the provider you added with `prompts/add_model.md`): your idea and the selected passages for a search, and the paper's text for a close read.
+
+## Install
+
+The AI coding agent you already use can install QuoteSight for you. Paste this into it:
+
+> Install QuoteSight for me from https://github.com/ZJ-Gao/QuoteSight, following its `prompts/setup_with_ai.md`.
+
+The agent downloads QuoteSight, asks you a few questions (where your PDFs are, where to keep the index, the interface language), builds the index, tests a search and opens QuoteSight in your browser. It asks before each step that installs software. Plan on about 3 GB of free disk space and roughly 30 MB per 100 papers for the index.
+
+QuoteSight is built for **Claude Code**, which we recommend, and **Codex CLI** works as well. Another agent can follow the same setup prompt if it reads its own name wherever the prompt says Claude Code. How well the AI features then work depends on that agent. To run them on a provider other than Claude or Codex (for example Gemini, a local model through Ollama, or an API key), paste [`prompts/add_model.md`](prompts/add_model.md) into your agent.
+
+<details>
+<summary><b>Install by hand</b></summary>
+
+### Before you start
 
 The installer asks four questions. Decide these first:
 
 | Question | Options | If unsure |
 |---|---|---|
 | **1. Your system** | macOS or Windows | detected automatically |
-| **2. Your coding agent** for the precise search | Claude Code, Codex, or none | the one you already use. With none, the quick search still works |
+| **2. Your coding agent** for the AI features | Claude Code, Codex, or none | the one you already use. With none, the quick search still works |
 | **3. Where your PDFs are** | any folder, including its subfolders | the folder you already keep papers in |
 | **4. Where to keep the index** | any folder | the default (`data` inside the QuoteSight folder). Avoid the PDF folder and cloud-synced folders |
-
-Plan on about 3 GB of free disk space (Python packages and the embedding model) and roughly 30 MB per 100 papers for the index.
-
-## Install
 
 ### macOS
 
@@ -84,55 +173,29 @@ Plan on about 3 GB of free disk space (Python packages and the embedding model) 
 
 ### Coding agent (optional)
 
-For the precise search, install one of these and log in once from a terminal:
+For the AI features, install one of these and log in once from a terminal:
 - **Claude Code**: [docs.anthropic.com/claude-code](https://docs.anthropic.com/en/docs/claude-code), then run `claude` once to log in.
 - **Codex CLI**: [github.com/openai/codex](https://github.com/openai/codex), then run `codex` once to log in.
 
 QuoteSight uses your existing login or subscription, so you need no API key.
 
-To use another provider instead (for example Gemini, a local model through Ollama, or an API key), paste [`prompts/add_model.md`](prompts/add_model.md) into your coding agent. It adds the new backend and tests it. To switch between Claude or Codex models, change `claude_model` or `codex_model` in the settings instead.
+To switch between Claude or Codex models, change `claude_model` or `codex_model` in the settings.
 
-### Let your agent install it
+</details>
 
-Prefer not to use the terminal yourself? Open Claude Code or Codex in the QuoteSight folder and paste [`prompts/setup_with_ai.md`](prompts/setup_with_ai.md). The agent asks before each step as it installs QuoteSight, goes through the setup questions with you, and builds and tests the index.
+## Data and privacy
 
-## Use
+- **Local**: your PDFs and the index stay on your computer, and only your computer can open QuoteSight (`127.0.0.1`).
+- **AI features** send text to Anthropic or OpenAI (or the provider you added), under your account's terms: your input and the selected passages for a search, and the paper's text for a close read. Quick search sends nothing.
+- **Crossref** receives DOIs and short title text, and an email address only if you add one in the settings.
+- **Start over**: delete the index folder you chose.
 
-### The board
+## More details
 
-Double-click *Start* (or run `quotesight-app`), type a claim or a topic, and press Enter. The board has three columns: the papers on the left, the quotes of the selected paper in the middle, and the PDF page with the quote highlighted on the right. The top bar shows the model and the tokens this search used. With Claude, it also shows how much of your 5-hour and 7-day usage is left.
+For the command line, the inner workings and troubleshooting, open the sections below.
 
-Choose the search mode at the top:
-- **Claude** or **Codex**: precise, about one to two minutes per search.
-- **Quick**: no agent, one to two seconds and no tokens. The embedding model marks the most relevant sentences instead of the agent.
-
-### Find the evidence for an argument
-
-Type the argument as you would say it, for example "zircon morphology records transport distance". The agent searches your library from several angles. If the first round finds fewer papers than your limit, it runs a second round with new wording and then stops. It does not pad the list. If only twelve papers bear on the argument, you get twelve.
-
-Each paper on the left shows how its quotes bear on your argument (*supports*, *refutes* or *context*), together with a relevance score out of 10. The score averages how well the whole paper matches your argument and how relevant the agent judged its quotes (see Score and ranking under How it works). Click a paper to read its quotes in the middle, and click a quote to see it highlighted on the PDF. Every quote is checked against the original text. A quote that cannot be found there is removed, and a close but imperfect match is marked *unverified*.
-
-<img src="Assets/pdf-highlight-example.png" width="900" alt="A quote in the middle column and its yellow context highlight on the PDF page, with the supports, refutes and context bar above the PDF">
-
-### When a paper you expected is missing, or too low
-
-- **More related papers** (bottom of the left column) lists the next papers in the search ranking and uses no tokens. Choose **Add to results** on one and the agent reads the whole paper, picks its relevant quotes and labels each as supports, refutes or context. Papers added this way stay in that search's history.
-- **Read more quotes** (middle column) asks the agent for more quotes from the open paper. Enter a number, or leave it empty and the agent decides how many.
-- **★ More relevant**: click it when a paper is more relevant than its place suggests. The agent reads more quotes from it, then the ranking is recalculated. Papers similar to it move up, and a green or red arrow on each card shows how many places it moved. The paper's own place depends on how relevant its new quotes are, so the mark does not put it first by itself.
-
-### Mark your own highlights
-
-Select text on the PDF page, then click *supports*, *refutes* or *context* in the bar above the PDF (or in the menu at the selection). The highlight is saved in that color, so you can mark passages by how they bear on your argument and find them again later. With nothing selected, click a color to change that color and its opacity. Highlights also work on accepted manuscripts, where line numbers run through the text.
-
-### Settings and history
-
-The gear (top left) opens the settings panel.
-
-<img src="Assets/settings-panel.png" width="260" alt="The settings panel: theme, language, max papers, max quotes per paper, min relevance, shortcut hints and update index">
-
-**Max papers** and **Max quotes per paper** limit how many papers a search returns and how many quotes each paper shows. **Min relevance** hides quotes below the level you choose, with no new search. **Language** switches between English and 中英: in 中英 mode the interface, notes and summaries are in Chinese, and the quotes stay in the original English. **Update index** brings the index up to date with your PDF folder. **History** (top left) reopens earlier searches without using tokens, and each one keeps the limits it was run with. Drag the dividers to resize the columns.
-
-### From the command line
+<details>
+<summary><b>Command line</b></summary>
 
 On macOS, run the commands with `.venv/bin/` in front (for example `.venv/bin/quotesight-search`); on Windows, with `.venv\Scripts\` in front.
 
@@ -152,11 +215,17 @@ quotesight update                                                      # add new
 | `quotesight-search [options] "query"` | `-p` group by paper, `-t` readable, `-c` compact, `-n` number of results, `-f` topic folder, `--ask` precise search |
 | `quotesight-app` | open the board |
 
-### Let your coding agents search it
+</details>
+
+<details>
+<summary><b>Let your coding agents search your library</b></summary>
 
 At the end of setup, QuoteSight prints a short instruction with the full path to `quotesight-search`. Paste it into your `CLAUDE.md` (Claude Code) or `AGENTS.md` (Codex), or use the longer version in [`prompts/agent_instructions.md`](prompts/agent_instructions.md). Your agents then search the index before opening PDFs. Reading ten returned passages costs about 5,000 tokens, ten to fifty times less than reading the PDFs, because each PDF page is sent as text plus an image.
 
-## How it works
+</details>
+
+<details>
+<summary><b>How it works</b></summary>
 
 1. **Text**: each PDF is converted to Markdown page by page with [pdf-inspector](https://github.com/firecrawl/pdf-inspector), which also detects scanned pages. Every page is split into passages of about 300 words, so each passage keeps its page number. Reference lists and tables of contents are left out of searches.
 2. **Duplicates**: when more than half of a PDF's passages already belong to another PDF, QuoteSight stores the paper once and lists its other file locations with it.
@@ -168,7 +237,10 @@ At the end of setup, QuoteSight prints a short instruction with the full path to
 8. **Score and ranking**: each paper gets up to three scores between 0 and 1, and its relevance out of 10 is their mean times 10. The first score is how well the whole paper matches the input and every query, and the second is how relevant the agent judged its quotes. The third appears once you mark papers and is a similarity adjusted toward the papers you marked (Rocchio relevance feedback). The adjustment leaves out a paper's own quotes, so marking cannot lift it by itself. The combination is computed on your computer from the index and uses no tokens.
 9. **Highlight**: [pdf.js](https://mozilla.github.io/pdf.js/) renders the page's text layer, and the board matches the quote in it character by character, which lets the highlight start and end partway through a line. Accepted manuscripts put a line number between the words of the text layer. When the first match fails, the board matches again with digits ignored. In some older PDFs, the font encoding garbles the text layer, and the board then reports that it cannot highlight the page.
 
-## Settings
+</details>
+
+<details>
+<summary><b>Settings file</b></summary>
 
 Setup writes `config.toml` to `~/.config/quotesight/` on macOS or `%APPDATA%\quotesight\` on Windows. Run `quotesight setup` again to change the main choices, or edit the file directly. [`config.example.toml`](config.example.toml) explains every option, and these are the ones you are most likely to change:
 
@@ -178,7 +250,10 @@ Setup writes `config.toml` to `~/.config/quotesight/` on macOS or `%APPDATA%\quo
 
 QuoteSight does not link to note-taking apps. To open results in your own notes (for example in Obsidian), ask your coding agent to add a button; the board is a single file, `quotesight/static/index.html`.
 
-## Size and speed
+</details>
+
+<details>
+<summary><b>Size and speed</b></summary>
 
 Measured on an Apple silicon MacBook with 565 PDFs (4.8 GB):
 
@@ -190,21 +265,20 @@ Measured on an Apple silicon MacBook with 565 PDFs (4.8 GB):
 | Search | under 0.1 seconds on the board; Quick mode about 1 to 2 seconds with sentence marking; about 6 seconds from the command line, mostly loading the model |
 | Precise search | about one to two minutes |
 
-## Data and privacy
+</details>
 
-- **Local**: your PDFs and the index are stored only on your computer, and only your computer can reach the board (`127.0.0.1`).
-- **Crossref** receives DOIs and short title text, and an email address only if you add one in the settings.
-- **Precise search** sends your input and the selected passages to Anthropic or OpenAI, under your account's terms. Quick search sends nothing.
-- **Data folder** (the index folder you chose): `index.sqlite` holds the index; `history/` holds every precise search. Delete the folder to start over.
-
-## Troubleshooting
+<details>
+<summary><b>Troubleshooting</b></summary>
 
 - **`'NomicBertModel' object has no attribute 'get_extended_attention_mask'`**: a newer version of `transformers` is installed. Run `.venv/bin/pip install "transformers==4.48.3" "sentence-transformers==3.4.1"` (Windows: `.venv\Scripts\pip`).
 - **Search does not find a PDF**: `quotesight errors` lists scanned PDFs, which have no text layer, and PDFs that could not be read.
 - **`claude` or `codex` not found**: install it, log in once in a terminal, then run `quotesight doctor`.
 - **The board does not open**: another program may be using port 8765. Run `quotesight-app --port 8780`.
 
-## Acknowledgements
+</details>
+
+<details>
+<summary><b>Acknowledgements</b></summary>
 
 | Project | Used for | License |
 |---|---|---|
@@ -218,6 +292,8 @@ Measured on an Apple silicon MacBook with 565 PDFs (4.8 GB):
 | [Claude Code](https://docs.anthropic.com/en/docs/claude-code) and [Codex CLI](https://github.com/openai/codex) | optional precise search | their own terms |
 
 The character-level matching of quotes to the PDF text layer follows the selection links of the [PDF++](https://github.com/RyotaUshio/obsidian-pdf-plus) Obsidian plugin.
+
+</details>
 
 ## License
 
