@@ -514,14 +514,15 @@ div.li.m { border-style: dashed; box-shadow: none; text-align: center; }
 .crterms dd { margin: 2px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 
 /* Task switch: close read or search a topic. Each keeps its own state; the search box shows only for search. */
-#task { position: relative; display: inline-flex; border: 1px solid var(--line); border-radius: 8px; padding: 2px; background: var(--bg); flex: none; }
+/* The two core tasks: tinted in the accent color so they stand apart from the plain buttons around them. */
+#task { position: relative; display: inline-flex; border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line)); border-radius: 9px; padding: 2px; background: var(--accent-soft); flex: none; }
 #task::before { content: ""; position: absolute; top: 2px; bottom: 2px; left: 0; width: var(--pw, 0); transform: translateX(var(--px, 0));
-  border-radius: 6px; background: var(--panel); box-shadow: 0 1px 2px rgba(0,0,0,.12); pointer-events: none; }
+  border-radius: 7px; background: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.18); pointer-events: none; }
 #task.ready::before { transition: transform .5s cubic-bezier(.3, .7, .2, 1), width .5s cubic-bezier(.3, .7, .2, 1); }
 @media (prefers-reduced-motion: reduce) { #task.ready::before { transition: none; } }
-#task button { position: relative; border: 0; background: none; padding: 6px 12px; border-radius: 6px; font-size: 13px; color: var(--muted); transition: color .3s; }
-#task button[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
-@media (hover: hover) { #task button:hover { color: var(--ink); } }
+#task button { position: relative; border: 0; background: none; padding: 6px 14px; border-radius: 7px; font-size: 13px; color: var(--muted); transition: color .3s; }
+#task button[aria-pressed="true"] { color: var(--panel); font-weight: 600; }
+@media (hover: hover) { #task button:not([aria-pressed="true"]):hover { color: var(--ink); } }
 #task button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 body:not(.task-search) #q, body:not(.task-search) #mode, body:not(.task-search) #go { display: none; }
 
