@@ -6,7 +6,7 @@
 
 **Every answer the AI gives you, backed by a sentence you can see in your own PDFs**
 
-When you write, the draining part is remembering which paper made a point and digging through your PDFs to find it. When you read something you lack the background for, like a financial report, a report on an industry new to you or a book in another language, just getting started can feel daunting. With the AI alongside, it is like having a buddy who gets into the flow with you.
+When you write, the draining part is remembering which paper said what and digging back through your PDFs to find the sentence. When you read something you lack the background for, like a financial report, a report on an industry new to you or a book in another language, just getting started can feel daunting. Either way, having the AI alongside is like working with a buddy who gets into a flow state with you.
 
 ![macOS](https://img.shields.io/badge/macOS-Apple_Silicon_%7C_Intel-000000?style=flat-square&logo=apple&logoColor=white)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square&logo=windows&logoColor=white)
@@ -22,15 +22,11 @@ When you write, the draining part is remembering which paper made a point and di
 
 ## The AI says a paper supports your point. Show me where.
 
-You want to make a point in your introduction or discussion, and you half remember a few papers that said something like it. Going back through them one by one to find which paper, and which sentence, takes a lot of mental effort. AI can now read for you, but when it says a paper supports your point, can you take its word for it?
+AI can now read for you, but when it says a paper supports your point, can you take its word for it?
 
 QuoteSight gives the AI a framework to work in. Every answer rests on original sentences from your own papers, and a click opens each one highlighted on its page of your local PDF, so you can run the quality check yourself. QuoteSight also reads papers with you, so close reading becomes more interactive and less of a chore. We want reading and writing papers to feel a little happier: in a process that can easily become a grind, the back-and-forth, even with an AI, makes digging for knowledge fun.
 
 <p align="center"><img src="Assets/workspace-map.en.png" width="100%" alt="QuoteSight at a glance: folders feed a workspace, where you close read papers and search a topic, and see both on one PDF"></p>
-
-<!-- Demo video: the same walkthrough recorded in the English and the Chinese interface. -->
-
-https://github.com/user-attachments/assets/5e7a2aed-259a-4060-b3ab-354cf21326fa
 
 ## Use
 
@@ -71,6 +67,10 @@ The agent searches your scope from several angles. If the first round finds fewe
 Each paper on the left shows how its quotes bear on your argument (*supports*, *refutes* or *context*) and a relevance score out of 10. Click a paper to read its quotes in the middle, and click a quote to see it highlighted on the PDF. Every quote is checked against the original text: a quote that cannot be found there is removed, and a close but imperfect match is marked *unverified*.
 
 <p align="center"><img src="Assets/use/search-quote.en.png" width="100%" alt="A search for machine learning and reservoir quality: papers with relevance scores on the left, quotes labeled supports in the middle, and the clicked quote underlined on the PDF page, enlarged in the inset"></p>
+
+<!-- Demo video: the same walkthrough recorded in the English and the Chinese interface. -->
+
+https://github.com/user-attachments/assets/5e7a2aed-259a-4060-b3ab-354cf21326fa
 
 ### When a paper you expected is missing, or too low
 
