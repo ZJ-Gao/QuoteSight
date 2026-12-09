@@ -51,7 +51,13 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body { background: var(--bg); color: var(--ink); font: 14px/1.5 -apple-system, "Helvetica Neue", "PingFang SC", sans-serif; display: flex; flex-direction: column; }
-header { border-bottom: 0; display: flex; gap: 8px; padding: 8px 6px 6px; background: var(--panel); flex-wrap: wrap; align-items: center; }
+/* Three columns so the task switch (Close read / Search a topic) sits in the middle of the bar; the search row spans
+   the full width below it, only while searching. */
+header { border-bottom: 0; display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px 8px; padding: 8px 6px 6px; background: var(--panel); align-items: center; }
+header .hl, header .hr, header .hs { display: flex; gap: 8px; align-items: center; min-width: 0; }
+header .hr { justify-content: flex-end; }
+header .hs { grid-column: 1 / -1; }
+body:not(.task-search) header .hs { display: none; }
 header input[type=text] { flex: 1 1 240px; min-width: 0; padding: 9px 12px; font-size: 15px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
 header input[type=text]:focus { outline: 2px solid var(--accent); border-color: transparent; }
 select, button { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); font-size: 13px; cursor: pointer; }
@@ -451,10 +457,14 @@ body.noaib .aicmt .ai { display: none; }
 #c1.panel-open #lbody:not([hidden]) { flex: 1; min-height: 0; display: flex; flex-direction: column; margin-bottom: 0; }
 #lq { width: 100%; margin: 0 0 6px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); font-size: 12.5px; }
 #llist { overflow-y: auto; flex: 1; min-height: 0; }
-.li { display: block; width: 100%; text-align: left; border: 0; border-radius: 6px; background: none; padding: 6px 8px; font-size: 12.5px; color: var(--ink); }
-.li:hover { background: var(--sel); }
-.li[aria-current="true"] { background: var(--sel); font-weight: 600; }
-.li .m { display: block; color: var(--muted); font-size: 11px; font-weight: 400; margin-top: 1px; }
+/* Each file is a small card: white on the tinted list, a gap between cards, the open file outlined in the accent color. */
+#llist { display: flex; flex-direction: column; gap: 6px; padding-block: 2px; }
+.li { display: block; width: 100%; text-align: left; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); padding: 8px 10px 7px; font-size: 12.5px; line-height: 1.4; font-weight: 500; color: var(--ink);
+  box-shadow: 0 1px 2px rgba(0,0,0,.04); transition: border-color .12s, box-shadow .12s; }
+.li:hover { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); box-shadow: 0 2px 8px rgba(0,0,0,.07); }
+.li[aria-current="true"] { background: var(--sel); border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.li .m { display: block; color: var(--muted); font-size: 11px; font-weight: 400; line-height: 1.5; margin-top: 5px; }
+div.li.m { border-style: dashed; box-shadow: none; text-align: center; }
 .li .rd { color: var(--accent); }
 .crtabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin: 10px 0 12px; align-items: center; }
 .crtabs #sovbtn { margin-left: auto; margin-bottom: 3px; border: 1px solid var(--line); border-bottom: 1px solid var(--line); border-radius: 12px; padding: 2px 9px; font-size: 12px; color: var(--muted); font-weight: 400; max-width: 46%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
@@ -514,7 +524,7 @@ body.noaib .aicmt .ai { display: none; }
 @media (hover: hover) { #task button:hover { color: var(--ink); } }
 #task button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 body:not(.task-search) #q, body:not(.task-search) #mode, body:not(.task-search) #go { display: none; }
-#hdsp { flex: 1; } body.task-search #hdsp { flex: 0; }
+
 .hbtn { border: 0; background: none; color: var(--muted); padding: 8px 8px; }
 @media (hover: hover) { .hbtn:hover { color: var(--ink); background: var(--chip); } }
 .hbtn.on { color: var(--ink); background: var(--sel); }
@@ -565,7 +575,10 @@ body.task-read #llist { flex: 1; min-height: 0; overflow-y: auto; max-height: no
 }
 /* Workspace: which part of your work the board shows (research, finance, a job). Left of the scope chip. */
 #wsbtn { display: inline-flex; align-items: center; gap: 6px; max-width: 180px; flex: none; color: var(--ink); font-weight: 600; }
-#wsbtn[hidden] { display: none; }
+#wsbtn[hidden], #wsbtn[hidden] ~ #wssep { display: none; }
+/* Workspace › scope reads as a breadcrumb: a small caption names each level, and the scope sits inside the workspace. */
+.crumbcap { color: var(--muted); font-size: 10.5px; font-weight: 400; text-transform: uppercase; letter-spacing: .04em; }
+#wssep { color: var(--muted); font-size: 16px; margin: 0 -3px; flex: none; }
 #wslab { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 #wsbtn .car { color: var(--muted); font-size: 10px; font-weight: 400; }
 #wspop { width: min(300px, calc(100vw - 24px)); max-height: min(70vh, 480px); overflow: auto; padding: 6px; border: 1px solid var(--line);
@@ -645,7 +658,7 @@ body.task-read #llist { flex: 1; min-height: 0; overflow-y: auto; max-height: no
 #wstags .hint { margin: 0; }
 #wst-text { width: 100%; box-sizing: border-box; min-height: 150px; resize: vertical; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink);
   font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
-.li .rtag { display: inline-block; padding: 0 5px; margin-right: 4px; border-radius: 4px; background: var(--panel); border: 1px solid var(--line); font-size: 11px; color: var(--ink); }
+.li .rtag { display: inline-block; padding: 0 6px; margin: 0 4px 2px 0; border-radius: 9px; background: var(--chip); font-size: 10.5px; line-height: 16px; color: var(--ink); }
 #le-desc { padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font-size: 13px; }
 #le-desc[hidden] { display: none; }
 .sc-h { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; padding: 8px 8px 4px; }
@@ -719,6 +732,7 @@ body:not(.task-read) #settings [data-for="read"], body:not(.task-search) #settin
 .vi:hover, .vi:hover + .vi, .hi:hover, .hi:hover + .hi { border-top-color: transparent; }
 /* Lists reach the column's right edge, so their scrollbar sits against the border, not inside the padding. */
 #hlist, #vlist, #llist { margin-right: -10px; padding-right: 0; scrollbar-gutter: stable; }
+#llist { margin-right: 0; padding-right: 0; scrollbar-gutter: auto; }
 /* Two systems on one page. Close reading: filled band with an underline (solid / dashed / dotted).
    An overlaid search: an outline only, no fill and no underline, so similar hues never read as the same thing. */
 .band.sov { background: none !important; mix-blend-mode: normal; border: 1.6px solid; border-radius: 3px; }
@@ -750,25 +764,23 @@ body:not(.task-read) #settings [data-for="read"], body:not(.task-search) #settin
 </head>
 <body>
 <header>
-  <button id="wsbtn" type="button" popovertarget="wspop" hidden aria-label="Workspace" title="Workspace: switch between your fields of work"><span id="wslab"></span><span class="car" aria-hidden="true">▾</span></button>
+  <div class="hl">
+  <button id="wsbtn" type="button" popovertarget="wspop" hidden aria-label="Workspace" title="Workspace: switch between your fields of work"><span class="crumbcap">Workspace</span><span id="wslab"></span><span class="car" aria-hidden="true">▾</span></button>
   <div id="wspop" popover aria-label="Workspace">
     <div id="wslist"></div>
     <div class="sc-foot"><button type="button" id="wsmgr">Manage workspaces…</button></div>
   </div>
-  <button id="scopebtn" type="button" popovertarget="scopepop" aria-label="Scope: what to search and read" title="Scope: what to search and read"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h4v15H4zM10 4.5h4v15h-4z"/><path d="m16.2 5.3 3.7-1 3 14.3-3.8.9z" transform="translate(-2 .3)"/></svg><span id="scopelab">All papers</span><span class="car" aria-hidden="true">▾</span></button>
+  <span id="wssep" aria-hidden="true">›</span>
+  <button id="scopebtn" type="button" popovertarget="scopepop" aria-label="Scope: what to search and read" title="Scope: what to search and read"><span class="crumbcap">Scope</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h4v15H4zM10 4.5h4v15h-4z"/><path d="m16.2 5.3 3.7-1 3 14.3-3.8.9z" transform="translate(-2 .3)"/></svg><span id="scopelab">All papers</span><span class="car" aria-hidden="true">▾</span></button>
   <div id="scopepop" popover aria-label="Scope: what to search and read">
     <div id="scopelist"></div>
     <div class="sc-foot"><button type="button" id="scall">All papers</button><button type="button" id="libmgr">Library and projects…</button></div>
   </div>
+  </div>
   <div id="task" role="group" aria-label="Task">
     <button type="button" data-task="read" aria-pressed="false">Close read</button><button type="button" data-task="search" aria-pressed="false">Search a topic</button>
   </div>
-  <input id="q" type="text" placeholder="Type a claim or a topic and press Enter" autofocus>
-  <select id="mode" title="Precise: fewer passages, only directly relevant quotes. Broad: more queries and passages, and passing mentions kept as low relevance; finds more papers, at about twice the time and tokens.">
-    <option value="fast">Quick (no LLM, ~1 s)</option>
-  </select>
-  <button class="primary" id="go">Search</button>
-  <span id="hdsp"></span>
+  <div class="hr">
   <button id="htog" class="hbtn" type="button" title="Searches and documents you opened before">History <span id="hn"></span></button>
   <button id="vtog" class="hbtn" type="button" title="Select a word in a quote or on the PDF page, then click &quot;+ word&quot;">Vocabulary <span id="vn"></span></button>
   <div id="setwrap">
@@ -802,6 +814,14 @@ body:not(.task-read) #settings [data-for="read"], body:not(.task-search) #settin
       </ul></div>
       </div>
     </div>
+  </div>
+  </div>
+  <div class="hs">
+  <input id="q" type="text" placeholder="Type a claim or a topic and press Enter" autofocus>
+  <select id="mode" title="Precise: fewer passages, only directly relevant quotes. Broad: more queries and passages, and passing mentions kept as low relevance; finds more papers, at about twice the time and tokens.">
+    <option value="fast">Quick (no LLM, ~1 s)</option>
+  </select>
+  <button class="primary" id="go">Search</button>
   </div>
 </header>
 <dialog id="libdlg" closedby="any" aria-labelledby="libdlg-t">
@@ -1107,6 +1127,7 @@ const ZH = {
   "Everything": "全部",
   "No workspace: all folders": "不分工作区：所有文件夹",
   "All in {w}": "{w} 全部",
+  "Whole workspace": "整个工作区", "Scope": "范围",
   "No folder yet": "还没有文件夹",
   "+ New workspace": "+ 新建工作区",
   "+ Paper folder…": "+ 文献文件夹…",
@@ -2833,7 +2854,7 @@ function renderLib() {
   if (chips.length > 1) chips.push(`<button type="button" class="chip clr" data-clear="all">${t("Clear all")}</button>`);
   $("#lchips").innerHTML = chips.join("");
   const multi = new Set(rows.map(dkey)).size > 1;
-  $("#llist").innerHTML = rows.map(r => `<button type="button" class="li" data-id="${r.id}" aria-current="${CR && CR.paper.id === r.id}">${r.read ? `<span class="rdot" title="${t("close-read")}"></span>` : ""}${esc(r.title || r.filename)}
+  $("#llist").innerHTML = rows.map(r => `<button type="button" class="li" data-id="${r.id}" aria-current="${CR && CR.paper.id === r.id}">${esc(r.title || r.filename)}
     <span class="m">${rtagsOf(r)}${multi ? `<span class="ftag" title="${esc(dkey(r) || rootName(r))}">${esc(dlabel(r))}</span>` : ""}${r.pages || "?"} ${t("pages")} · ${fmtK(r.words)} ${t("words")}${r.read ? ` · <span class="rd">${t("close-read")}</span>` : ""}${scopeKinds().length > 1 ? ` · ${t(r.kind === "report" ? "Report" : "Paper")}` : ""}</span></button>`).join("")
     || `<div class="li m">${t(MODE === "report" ? "No reports indexed yet" : "No papers indexed yet")}</div>`;
 }
@@ -3142,6 +3163,7 @@ function scopeKinds() {
 }
 function scopeLabel() {
   const ids = scopeIds(), es = ids.map(libEntry).filter(Boolean);
+  if (ids.length === 1 && ids[0] === WS) return t("Whole workspace");  // the workspace button already names it
   if (ids.length === 1) return es[0] ? es[0].name : t(ids[0] === "all:report" ? "All reports" : "All papers");
   return `${ids.length} ${t("selected")}`;
 }
