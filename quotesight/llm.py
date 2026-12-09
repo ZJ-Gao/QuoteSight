@@ -51,10 +51,16 @@ def history_dir():
     return d
 
 
-def prompt(name, **kw):
+def prompt(name, template=None, **kw):
+    """Fill prompts/<name>.md, or template (a workspace's own version of it) when one is given."""
     cfg = config.get()
-    text = (PROMPTS / f"{name}.md").read_text(encoding="utf-8")
-    kw.setdefault("description", cfg["library"]["description"])
+    text = template or (PROMPTS / f"{name}.md").read_text(encoding="utf-8")
+    kinds = core.scope()
+    desc = {"paper": cfg["library"]["description"], "report": cfg["reports"]["description"]}
+    if "description" not in kw:
+        from . import libraries
+        ws = libraries.workspace_of(core.scope_name())  # a workspace's own line wins over the per-kind ones
+        kw["description"] = (ws or {}).get("description") or " and ".join(desc[k] for k in kinds)
     kw.setdefault("language", cfg["llm"]["language"])
     return text.format(**kw)
 
@@ -90,16 +96,20 @@ class Usage:
         return sum(self.tokens.values())
 
 
-def call_claude(system, user, schema, usage, emit, model=None):
+def call_claude(system, user, schema, usage, emit, model=None, tools=None):
+    """tools: Claude Code tools the model may use in this call (for example ["WebSearch"]); none by default."""
     cfg = config.get()["llm"]
     exe = _exe("claude")
+    tl = ",".join(tools or [])
     cmd = [exe, "-p", "--model", model or cfg["claude_model"], "--effort", cfg["claude_effort"],
-           "--output-format", "stream-json", "--verbose", "--system-prompt", system, "--tools", "",
+           "--output-format", "stream-json", "--verbose", "--tools", tl] + (["--allowedTools", tl] if tl else []) + [
            "--strict-mcp-config", "--disable-slash-commands", "--setting-sources", "", "--no-session-persistence"]
     if not _windows_script(exe):
-        cmd += ["--json-schema", json.dumps(schema)]
+        cmd += ["--system-prompt", system, "--json-schema", json.dumps(schema)]
     else:
-        user += "\n\nReturn JSON matching this schema:\n" + json.dumps(schema)
+        # claude.cmd runs through cmd.exe, which breaks multi-line or quoted arguments and caps the
+        # command line at 8191 characters, so the prompt and schema go through stdin instead.
+        user = system + "\n\n---\n\n" + user + "\n\nReturn JSON matching this schema:\n" + json.dumps(schema)
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                             text=True, encoding="utf-8", errors="replace", cwd=tempfile.gettempdir())
     proc.stdin.write(user)
@@ -280,8 +290,11 @@ def run(text, backend=None, on_event=None, language=None, max_findings=20, depth
         max_findings = max(1, min(int(max_findings or 20), 20))
         per_paper = max(1, min(int(per_paper or 5), 10))
 
+        both = len(core.scope()) > 1
+
         def read(pass_list, label):
-            block = "\n\n".join(f"[#{r['chunk_id']}] {r['paper']['file']} | {r['paper']['folder']} | p.{r['page']}\n"
+            tag = lambda r: (r["paper"].get("kind") or "paper") + " | " if both else ""
+            block = "\n\n".join(f"[#{r['chunk_id']}] {tag(r)}{r['paper']['file']} | {r['paper']['folder']} | p.{r['page']}\n"
                                 f"{r['passage']}" for r in pass_list)
             emit({"kind": "status", "text": f"{label} {len(pass_list)} passages"})
             o = call(prompt("select", kind=kind, language=language, max_findings=max_findings, per_paper=per_paper,
@@ -342,7 +355,9 @@ def run(text, backend=None, on_event=None, language=None, max_findings=20, depth
         cnt[pid] = cnt.get(pid, 0) + 1
         kept.append(f)
     findings = kept
-    res = {"ok": True, "claim": text, "kind": kind, "backend": backend, "model_name": usage.model,
+    kinds = core.scope()
+    res = {"ok": True, "claim": text, "kind": kind, "scope": core.scope_name(), "kinds": list(kinds),
+           "backend": backend, "model_name": usage.model,
            "effort": cfg["llm"].get(f"{backend}_effort"), "depth": depth, "summary": out.get("summary", ""), "queries": queries,
            "findings": findings, "n_passages": n_passages, "tokens": dict(usage.tokens, total=usage.total()),
            "cost_usd_list_price": round(usage.cost, 4), "limits": usage.limits,
@@ -368,7 +383,7 @@ def list_history(archived=False):
             continue
         out.append({"id": p.stem, "claim": d.get("claim"), "model": d.get("model_name") or d.get("backend"),
                     "n": len(d.get("findings", [])), "tokens": (d.get("tokens") or {}).get("total"), "time": d.get("time"),
-                    "archived": archived,
+                    "archived": archived, "scope": d.get("scope") or "paper",
                     "text": " ".join([d.get("summary", "")] + [f.get("quote", "") + " " + f["paper"].get("file", "")
                                                               for f in d.get("findings", [])])})
     return out
@@ -393,6 +408,61 @@ def move_history(hid, action):
     return True
 
 
+SHORT_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["titles"],
+                "properties": {"titles": {"type": "array", "items": {"type": "object", "additionalProperties": False,
+                               "required": ["id", "title"], "properties": {"id": {"type": "string"}, "title": {"type": "string"}}}}}}
+
+
+def _shorten(items):
+    """One small-model call that turns long search topics into one short line each; saved so it runs once per search."""
+    cfg = config.get()["llm"]
+    usage = Usage()
+    listing = "\n".join(f"{hid}: {claim}" for hid, claim in items)
+    sys_p = ("Compress each research search topic into one short line (at most 10 English words or 20 Chinese "
+             "characters), in the topic's own language, keeping the subject and what is being asked. No quotes, no "
+             "trailing period. Return JSON.")
+    out = call_claude(sys_p, listing, SHORT_SCHEMA, usage, lambda e: None, model=cfg.get("claude_vocab_model") or "haiku")
+    return {x["id"]: x["title"].strip() for x in (out or {}).get("titles", []) if x.get("title")}, usage.total()
+
+
+def searches_for(pid):
+    """The saved searches that quoted this document, newest first, with those quotes (to overlay them in close reading)."""
+    con = core.connect()
+    chunks = {r[0] for r in con.execute("SELECT id FROM chunks WHERE paper_id=?", (pid,))}
+    out, todo, files = [], [], {}
+    for p in history_dir().glob("*.json"):
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        fs = [f for f in d.get("findings", []) if f.get("chunk_id") in chunks or (f.get("paper") or {}).get("id") == pid]
+        if not fs:
+            continue
+        claim = d.get("claim") or ""
+        short = d.get("short") or (claim if len(claim) <= 60 else "")
+        if not short:
+            todo.append((p.stem, claim))
+            files[p.stem] = (p, d)
+        out.append({"hid": p.stem, "claim": claim, "short": short, "time": d.get("time"),
+                    "findings": [{"page": f.get("page"), "quote": f.get("quote"), "stance": f.get("stance"),
+                                  "note": f.get("note") or ""} for f in fs]})
+    tokens = 0
+    if todo:
+        try:
+            got, tokens = _shorten(todo[:30])
+        except Exception:
+            got = {}
+        for hid, title in got.items():
+            if hid in files:
+                p, d = files[hid]
+                d["short"] = title
+                p.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+        for x in out:
+            x["short"] = x["short"] or got.get(x["hid"]) or x["claim"][:60] + "…"
+    out.sort(key=lambda x: x.get("time") or 0, reverse=True)
+    return out, tokens
+
+
 def load_history(hid):
     p = _hist_path(hid)
     if not p:
@@ -414,6 +484,21 @@ def rewrite_history(res):
         p.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
+def _in_paper(quote, pid, near, con):
+    """The passage of this paper that holds the quote, nearest to the passage the model named first. The model often
+    gives a neighboring passage's id (one page off); a quote cut by a passage boundary is matched across the pair."""
+    rows = con.execute(core.PAPER_SQL + "WHERE c.paper_id=? ORDER BY ABS(c.id-?)", (pid, near or 0)).fetchall()
+    for r in rows:
+        if verify(quote, r["text"]):
+            return r
+    by = {r["id"]: r for r in rows}
+    for r in rows:
+        n = by.get(r["id"] + 1)
+        if n and verify(quote, r["text"] + " " + n["text"]):
+            return r
+    return None
+
+
 def repair_findings(res):
     """A quote the model attributed to the wrong passage: look for it in the library; drop it when it exists nowhere."""
     con = core.connect()
@@ -421,6 +506,10 @@ def repair_findings(res):
     for f in res.get("findings", []):
         if f.get("passage"):
             f["verified"] = verify(f["quote"], f["passage"])
+        if f.get("passage") and not f["verified"] and (f.get("paper") or {}).get("id"):
+            row = _in_paper(f["quote"], f["paper"]["id"], f.get("chunk_id"), con)
+            if row:
+                f.update(chunk_id=row["id"], page=row["page"], passage=row["text"], verified=True, paper=core.paper_info(row))
         if f.get("passage") and not f["verified"]:
             found = None
             try:
@@ -437,9 +526,10 @@ def repair_findings(res):
                              paper=core.paper_info(row))
             elif cover(f["quote"], f["passage"]) < 0.5:
                 continue
-        if f["chunk_id"] in seen:
+        key = (f["chunk_id"], _norm(f.get("quote") or "")[:120])  # two different quotes from one passage both stay
+        if key in seen:
             continue
-        seen.add(f["chunk_id"])
+        seen.add(key)
         out.append(f)
     clean_findings(out)
     res["findings"] = out
@@ -468,7 +558,42 @@ READ_SCHEMA = {
 }
 
 
-def read_paper(claim, paper_id, backend=None, language=None, per_paper=5, have=()):
+CHAT_SCHEMA = {"type": "object", "additionalProperties": False,
+               "properties": {"answer": {"type": "string"}}, "required": ["answer"]}
+
+
+def chat(claim, findings, messages, backend=None, language=None, emit=None):
+    """Follow-up discussion of one search: the topic and its quotes are the background, numbered [1].. in list order."""
+    cfg = config.get()
+    language = language or cfg["llm"]["language"]
+    call = BACKENDS.get(backend or cfg["llm"]["backend"])
+    if not call:
+        return {"ok": False, "error": "unknown LLM backend"}
+
+    def src(f):
+        p = f.get("paper") or {}
+        a = (p.get("authors") or "").split("; ")[0].split(",")[0]
+        who = " ".join(x for x in (a + (" et al." if ";" in (p.get("authors") or "") else ""), str(p.get("year") or "")) if x.strip())
+        return f"{who or p.get('title') or p.get('file') or '?'} ({(p.get('title') or '')[:90]})"
+
+    quotes = "\n\n".join(f"[{i}] {src(f)}, p.{f.get('page')}, {f.get('stance')}: \"{(f.get('quote') or '')[:600]}\""
+                          + (f"\n    note: {f['note']}" if f.get("note") else "") for i, f in enumerate(findings, 1)) or "(none)"
+    system = prompt("chat", claim=claim, quotes=quotes.replace("{", "(").replace("}", ")"), language=language)
+    turns = [m for m in messages if m.get("text")][-12:]
+    convo = "\n\n".join(("Researcher: " if m.get("role") == "user" else "You: ") + m["text"] for m in turns[:-1])
+    user = (f"Conversation so far:\n\n{convo}\n\n" if convo else "") + "Researcher: " + turns[-1]["text"]
+    usage = Usage()
+    try:
+        out = call(system, user, CHAT_SCHEMA, usage, emit or (lambda e: None))
+    except Exception as e:
+        return {"ok": False, "error": str(e)}
+    answer = (out or {}).get("answer") if isinstance(out, dict) else None
+    if not answer:
+        return {"ok": False, "error": "could not parse the model's answer"}
+    return {"ok": True, "answer": answer.strip(), "tokens": usage.total()}
+
+
+def read_paper(claim, paper_id, backend=None, language=None, per_paper=5, have=(), emit=None):
     """The model reads one whole paper against the input and returns findings (support / refute / context).
     per_paper 0 lets the model decide how many (at most 15)."""
     cfg = config.get()
@@ -488,7 +613,7 @@ def read_paper(claim, paper_id, backend=None, language=None, per_paper=5, have=(
     usage = Usage()
     try:
         out = call(prompt("read_paper", language=language, limit=limit),
-                   f"Input: {claim}\n\nAlready shown:\n{shown}\n\nPassages:\n\n{block}", READ_SCHEMA, usage, lambda e: None)
+                   f"Input: {claim}\n\nAlready shown:\n{shown}\n\nPassages:\n\n{block}", READ_SCHEMA, usage, emit or (lambda e: None))
     except Exception as e:
         return {"ok": False, "error": str(e)}
     if not out:

@@ -51,6 +51,18 @@ codex_effort = "medium"
 # Empty uses codex_model.
 codex_vocab_model = ""
 
+[reports]
+# Folders that hold reports: industry, consulting or internal reports, anything not peer reviewed.
+# PDFs are indexed as they are; Word (.docx, .doc) and HTML files are converted to PDF first, into
+# <index data_dir>/converted, and the originals are only read. Keep them apart from the paper folders.
+roots = []
+# One phrase that tells the LLM what the reports are about.
+description = "industry, consulting and internal reports"
+
+[search]
+# true: a search in either mode covers papers and reports together ("Search both" in Settings).
+both = false
+
 [app]
 host = "127.0.0.1"
 port = 8765

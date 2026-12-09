@@ -9,7 +9,7 @@ import time
 
 from . import config, core
 
-STANCES = ("support", "refute", "context")
+STANCES = ("support", "refute", "context", "core", "method", "notable")  # the last three: kinds used while close reading
 _PAPER_SQL = ("SELECT p.id, p.filename AS file, p.folder, p.path AS pdf, p.note, COALESCE(m.title, p.title) AS title, "
               "m.authors, COALESCE(m.year, p.year) AS year, COALESCE(m.journal, p.journal) AS journal, m.doi "
               "FROM papers p LEFT JOIN meta m ON m.path=p.path WHERE ")
@@ -66,6 +66,31 @@ def update(mid, stance):
     return False
 
 
+def set_note(mid, note):
+    """Your note under a highlight (shown under its card); an empty note removes it."""
+    items = load()
+    for m in items:
+        if m["id"] == mid:
+            m["note"] = str(note or "").strip()[:4000]
+            _save(items)
+            return True
+    return False
+
+
+def set_text(mid, text, page):
+    """A highlight re-selected on the PDF: new text and page, same kind and note."""
+    text = " ".join(str(text or "").split())
+    if len(text) < 8:
+        return False
+    items = load()
+    for m in items:
+        if m["id"] == mid:
+            m["text"], m["page"] = text, int(page or m.get("page") or 1)
+            _save(items)
+            return True
+    return False
+
+
 def delete(mid):
     items = load()
     keep = [m for m in items if m["id"] != mid]
@@ -73,3 +98,15 @@ def delete(mid):
         return False
     _save(keep)
     return True
+
+
+def relink(old, new):
+    """A document moved: its highlights follow it."""
+    items = load()
+    hit = False
+    for m in items:
+        if m.get("pdf") == old:
+            m["pdf"] = new
+            hit = True
+    if hit:
+        _save(items)

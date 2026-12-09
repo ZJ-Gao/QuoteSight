@@ -195,6 +195,9 @@ def main_index(argv=None):
     sub.add_parser("stats", help="index size and counts")
     sub.add_parser("errors", help="PDFs that failed, are scanned, or are duplicates")
     sub.add_parser("doctor", help="check the setup")
+    np_ = sub.add_parser("notes", help="write each close read as a Markdown note next to its PDF (no LLM; never overwrites)")
+    np_.add_argument("paths", nargs="*", help="only these PDF files (default: every close-read paper)")
+    np_.add_argument("-n", "--dry-run", action="store_true", help="list the notes it would write")
     sub.add_parser("setup", help="answer four questions and write config.toml")
     ip = sub.add_parser("init", help="write a starter config.toml")
     ip.add_argument("path", nargs="?", default="config.toml")
@@ -224,6 +227,9 @@ def main_index(argv=None):
             print(f"{r['status']:9} {r['pdf_type'] or '-':8} pages={r['pages']} {r['filename']} {r['error'] or ''}")
     elif a.cmd == "doctor":
         doctor()
+    elif a.cmd == "notes":
+        from . import mdnote
+        print(json.dumps(mdnote.export(a.paths or None, dry=a.dry_run, log=log)))
 
 
 def main_app(argv=None):

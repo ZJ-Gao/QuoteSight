@@ -7,7 +7,9 @@
 
 Relative paths inside the file are resolved against the folder that holds the file.
 """
+import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -47,6 +49,13 @@ DEFAULTS = {
         "codex_model": "",
         "codex_effort": "medium",
         "codex_vocab_model": "",
+    },
+    "reports": {
+        "roots": [],
+        "description": "industry, consulting and internal reports",
+    },
+    "search": {
+        "both": False,
     },
     "app": {
         "host": "127.0.0.1",
@@ -108,6 +117,17 @@ class Config:
         return d
 
     @property
+    def report_roots(self):
+        return [self.resolve(r) for r in self["reports"]["roots"]]
+
+    @property
+    def converted_dir(self):
+        """PDFs made from the Word and HTML files of the report folders."""
+        d = self.data_dir / "converted"
+        d.mkdir(parents=True, exist_ok=True)
+        return d
+
+    @property
     def db_path(self):
         return self.data_dir / "index.sqlite"
 
@@ -120,3 +140,35 @@ def get(path=None, reload=False):
     if _cfg is None or reload or path:
         _cfg = Config(path)
     return _cfg
+
+
+def toml_value(v):
+    """A string or a list of strings as TOML. Paths go in 'literal strings' so Windows backslashes stay as typed."""
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, (list, tuple)):
+        return "[" + ", ".join(toml_value(x) for x in v) + "]"
+    v = str(v)
+    return f"'{v}'" if "'" not in v and "\n" not in v else json.dumps(v, ensure_ascii=False)
+
+
+def set_value(section, key, value):
+    """Change one setting in config.toml in place (comments and other settings are kept), then reload.
+    With no config file yet, one is created in the user config folder."""
+    cfg = get()
+    path = cfg.path or user_config_dir() / "config.toml"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = path.read_text(encoding="utf-8") if path.is_file() else ""
+    line = f"{key} = {toml_value(value)}"
+    sec = re.search(rf"(?m)^\[{re.escape(section)}\]\s*$", text)
+    if not sec:
+        text = text.rstrip() + f"\n\n[{section}]\n{line}\n"
+    else:
+        nxt = re.search(r"(?m)^\[", text[sec.end():])
+        end = sec.end() + (nxt.start() if nxt else len(text) - sec.end())
+        body = text[sec.end():end]
+        pat = re.compile(rf"(?ms)^{re.escape(key)}\s*=\s*(\[.*?\]|[^\n]*)$")
+        body = pat.sub(lambda m: line, body, count=1) if pat.search(body) else f"\n{line}" + body
+        text = text[:sec.end()] + body + text[end:]
+    path.write_text(text, encoding="utf-8")
+    return get(str(path), reload=True)

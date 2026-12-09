@@ -147,7 +147,7 @@ def update_meta(force=False, log=print, workers=4):
         con.execute("UPDATE meta SET title=? WHERE path=?", (clean_title(title), path))  # titles stored before cleaning
     con.commit()
     done = {r[0] for r in con.execute("SELECT path FROM meta")}
-    rows = con.execute("SELECT id, path, filename FROM papers WHERE status='ok'").fetchall()
+    rows = con.execute("SELECT id, path, filename FROM papers WHERE status='ok' AND COALESCE(kind, 'paper')='paper'").fetchall()
     todo = [r for r in rows if force or r["path"] not in done]
     if not todo:
         return {"checked": 0}

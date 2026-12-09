@@ -20,3 +20,9 @@ Thumbs.db
 # raw screen recordings (the demo video is hosted as a GitHub attachment)
 screenrecording*.mp4
 *.mov
+
+# local change log, not published
+CHANGELOG.md
+
+# promo material, not published
+QuoteSight-promo/
