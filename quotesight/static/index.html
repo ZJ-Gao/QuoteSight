@@ -247,7 +247,7 @@ body.dragging iframe, body.dragging canvas { pointer-events: none; }
 .textLayer span, .textLayer br { color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; }
 .textLayer span.hl2 { background: var(--hl); border-radius: 2px; }
 /* PDF highlight follows the quote's stance; the page is always white, so one set of tints fits both themes */
-#pages[data-stance="support"] { --hl: rgba(var(--c-support), var(--a-support)); --hlu: color-mix(in srgb, rgb(var(--c-support)) 82%, black); }
+#pages[data-stance="support"] { --hl: rgba(var(--c-support), var(--a-support)); --hlu: color-mix(in srgb, rgb(var(--c-support)) 80%, white); }  /* green reads heavier than pink or amber, so its underline is lightened instead of darkened */
 #pages[data-stance="refute"] { --hl: rgba(var(--c-refute), var(--a-refute)); --hlu: color-mix(in srgb, rgb(var(--c-refute)) 82%, black); }
 #pages[data-stance="context"] { --hl: rgba(var(--c-context), var(--a-context)); --hlu: color-mix(in srgb, rgb(var(--c-context)) 82%, black); }
 #pages[data-stance="match"] { --hl: rgba(47, 111, 143, .26); --hlu: rgba(47, 111, 143, .8); }
@@ -257,7 +257,7 @@ body.dragging iframe, body.dragging canvas { pointer-events: none; }
 .hlLayer { position: absolute; inset: 0; pointer-events: none; }
 .band { position: absolute; border-radius: 2px; mix-blend-mode: multiply; }
 .band.q { background: var(--hl); border-bottom: 2px solid var(--hlu, rgba(255, 140, 0, .8)); }
-.band.mk-support { background: rgba(var(--c-support), var(--a-support)); border-bottom: 2px solid color-mix(in srgb, rgb(var(--c-support)) 82%, black); }
+.band.mk-support { background: rgba(var(--c-support), var(--a-support)); border-bottom: 2px solid color-mix(in srgb, rgb(var(--c-support)) 80%, white); }
 .band.mk-refute { background: rgba(var(--c-refute), var(--a-refute)); border-bottom: 2px solid color-mix(in srgb, rgb(var(--c-refute)) 82%, black); }
 .band.mk-context { background: rgba(var(--c-context), var(--a-context)); border-bottom: 2px solid color-mix(in srgb, rgb(var(--c-context)) 82%, black); }
 .textLayer span.hl2, .textLayer span.hlp, .textLayer span.mk { background: transparent !important; }
@@ -578,7 +578,7 @@ body.task-read #llist { flex: 1; min-height: 0; overflow-y: auto; max-height: no
 #wsbtn { display: inline-flex; align-items: center; gap: 6px; max-width: 180px; flex: none; color: var(--ink); font-weight: 600; }
 #wsbtn[hidden], #wsbtn[hidden] ~ #wssep { display: none; }
 /* Workspace › scope reads as a breadcrumb: a small caption names each level, and the scope sits inside the workspace. */
-.crumbcap { color: var(--muted); font-size: 10.5px; font-weight: 400; text-transform: uppercase; letter-spacing: .04em; }
+.crumbcap { color: var(--muted); font-size: 10.5px; font-weight: 400; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; flex: none; }
 #wssep { color: var(--muted); font-size: 16px; margin: 0 -3px; flex: none; }
 #wslab { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 #wsbtn .car { color: var(--muted); font-size: 10px; font-weight: 400; }
@@ -2117,7 +2117,7 @@ function drawBands(P) {
     for (const L of lines) {
       const d = document.createElement("div");
       d.className = "band " + key.split("|")[0] + ((key.split("|")[1] || "").startsWith("s:") ? " sov" : "");
-      Object.assign(d.style, {left: (L.l - 1) + "px", top: (L.t - 1) + "px", width: (L.r - L.l + 2) + "px", height: (L.b - L.t + 2) + "px"});
+      Object.assign(d.style, {left: (L.l - 1) + "px", top: (L.t - 1) + "px", width: (L.r - L.l + 2) + "px", height: (L.b - L.t + 2 + Math.round((L.b - L.t) * 0.18)) + "px"});  // a little below the text box, so the underline clears the descenders
       layer.append(d);
     }
   }
@@ -3344,7 +3344,7 @@ async function openPrompt(w) {
   if (!WPDEF) WPDEF = await fetch("/api/prompts/close_read").then(r => r.json()).catch(() => null);
   if (!WPDEF) { toast(t("Failed: ") + "network", 6000); return; }
   const own = w.prompts || {};
-  WP = {id: w.id, tab: "close_read", text: {close_read: own.close_read || WPDEF.close_read, close_read_summary: own.close_read_summary || WPDEF.close_read_summary}};
+  WP = {id: w.id, tab: null, text: {close_read: own.close_read || WPDEF.close_read, close_read_summary: own.close_read_summary || WPDEF.close_read_summary}};
   $("#wsp-t").textContent = t("Close-read prompt: {w}").replace("{w}", w.name);
   $("#wsedit-at").after($("#wsprompt")); $("#libedit").hidden = true; $("#wstags").hidden = true;
   $("#wsprompt").hidden = false; showPromptTab("close_read"); $("#wsp-text").focus();
