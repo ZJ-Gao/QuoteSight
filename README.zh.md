@@ -68,9 +68,9 @@ agent 会在你的范围里从几个角度去搜。第一轮找到的文章少�
 
 <p align="center"><img src="Assets/use/search-quote.zh.png" width="100%" alt="检索机器学习和储层质量：左栏是带相关度的文章，中栏是标为支持的原句，点开的那句在 PDF 上划了下划线，放大图里看得更清楚"></p>
 
-<!-- 演示视频：同样的流程，英文界面和中文界面各录一次。 -->
+<!-- 演示视频：在演示文库上用 Claude 检索一次，等待部分加速。中文版也用这个英文视频。 -->
 
-https://github.com/user-attachments/assets/5e7a2aed-259a-4060-b3ab-354cf21326fa
+https://github.com/user-attachments/assets/ec4061db-249d-4a06-9734-713ab81bf8a1
 
 ### 觉得某篇该出现却没出现，或排得太低
 

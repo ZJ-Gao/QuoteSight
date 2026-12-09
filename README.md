@@ -68,9 +68,9 @@ Each paper on the left shows how its quotes bear on your argument (*supports*, *
 
 <p align="center"><img src="Assets/use/search-quote.en.png" width="100%" alt="A search for machine learning and reservoir quality: papers with relevance scores on the left, quotes labeled supports in the middle, and the clicked quote underlined on the PDF page, enlarged in the inset"></p>
 
-<!-- Demo video: the same walkthrough recorded in the English and the Chinese interface. -->
+<!-- Demo video: a Claude search on the demo library, with the waiting sped up. -->
 
-https://github.com/user-attachments/assets/5e7a2aed-259a-4060-b3ab-354cf21326fa
+https://github.com/user-attachments/assets/ec4061db-249d-4a06-9734-713ab81bf8a1
 
 ### When a paper you expected is missing, or too low
 
