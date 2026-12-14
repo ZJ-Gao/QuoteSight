@@ -226,15 +226,29 @@ def extract(path, chunk_words=300, max_words=450):
 
     try:
         res = p.extract_pages_markdown(path)
+        try:  # multi-column pages read straight across get re-read in column order (see layout.py)
+            from . import layout
+            fixed = layout.fix_pages(path, {pg.page + 1: pg.markdown or "" for pg in res.pages})[0] if layout.ENABLED else {}
+        except Exception:
+            fixed = {}
         in_refs, out = False, []
         for pg in res.pages:
-            chunks, in_refs = chunk_page(pg.markdown or "", in_refs, chunk_words, max_words)
+            chunks, in_refs = chunk_page(fixed.get(pg.page + 1, pg.markdown or ""), in_refs, chunk_words, max_words)
             out.extend((pg.page + 1, i, c, int(r)) for i, (c, r) in enumerate(chunks))
         ocr = [n + 1 for n in (res.pages_needing_ocr or [])]
         n_pages = len(res.pages)
         pdf_type = "scanned" if n_pages and len(ocr) >= 0.5 * n_pages else ("mixed" if ocr else "text")
-        fp = hashlib.sha1(" ".join(c for _, _, c, _ in out[:3]).encode()).hexdigest() if out else None
-        return {"ok": True, "chunks": out, "fp": fp, "pages": n_pages, "ocr": ocr, "pdf_type": pdf_type}
+        if fixed:  # the fingerprint stays that of the extractor's own text, so a re-read paper keeps its identity
+            first, ir = [], False
+            for pg in res.pages:
+                cs, ir = chunk_page(pg.markdown or "", ir, chunk_words, max_words)
+                first.extend(c for c, _ in cs)
+                if len(first) >= 3:
+                    break
+        else:
+            first = [c for _, _, c, _ in out[:3]]
+        fp = hashlib.sha1(" ".join(first[:3]).encode()).hexdigest() if first else None
+        return {"ok": True, "chunks": out, "fp": fp, "pages": n_pages, "ocr": ocr, "pdf_type": pdf_type, "reordered": sorted(fixed)}
     except Exception as e:
         return {"ok": False, "error": f"{type(e).__name__}: {e}"}
 
@@ -550,6 +564,57 @@ def update(workers=None, timeout=180, log=print, only=None, embed_after=True, me
 _model = {}
 
 
+def reread_columns(workers=None, log=print, only=None, restore=False):
+    """Re-read papers whose multi-column pages were stored read straight across (see layout.py).
+
+    Each paper keeps its row, id and fingerprint: only its passages are replaced, vectors of unchanged passages are
+    kept and the rest are embedded afterwards. Without `only`, every indexed paper is checked; a paper with no
+    mixed page is left as it is, unless `restore` (for papers re-read before the check was corrected). Returns the papers that were re-read with their re-read pages."""
+    cfg = config.get()
+    cw, mw = cfg["index"]["chunk_words"], cfg["index"]["max_words"]
+    con = connect()
+    rows = [dict(r) for r in con.execute("SELECT id, path FROM papers WHERE status='ok'")]
+    if only:
+        only = {str(Path(o).resolve()) for o in only}
+        rows = [r for r in rows if r["path"] in only]
+    log(f"checking {len(rows)} papers for mixed columns")
+    changed = []
+    with ProcessPoolExecutor(max_workers=workers or cfg["index"]["workers"]) as ex:
+        futs = {ex.submit(extract, r["path"], cw, mw): r for r in rows}
+        for k, fut in enumerate(futs, 1):
+            r = futs[fut]
+            try:
+                res = fut.result(timeout=300)
+            except Exception as e:
+                log(f"  {os.path.basename(r['path'])}: {type(e).__name__}")
+                continue
+            if not res.get("ok") or not (res.get("reordered") or restore) or not res["chunks"]:  # restore: a page no longer judged mixed gets the extractor's text back
+                continue
+            if [x["text"] for x in con.execute("SELECT text FROM chunks WHERE paper_id=? ORDER BY page, ord", (r["id"],))] \
+                    == [c for _, _, c, _ in sorted(res["chunks"], key=lambda t: (t[0], t[1]))]:
+                continue  # already stored in column order
+            keep = {chash(x["text"]): x["v"] for x in con.execute(
+                "SELECT c.text, v.v FROM chunks c JOIN vecs v ON v.chunk_id=c.id WHERE c.paper_id=?", (r["id"],))}
+            con.execute("DELETE FROM chunks WHERE paper_id=?", (r["id"],))
+            con.executemany("INSERT INTO chunks(paper_id, page, ord, is_ref, text) VALUES (?,?,?,?,?)",
+                            [(r["id"], pg, o, ref, c) for pg, o, c, ref in res["chunks"]])
+            con.executemany("INSERT OR IGNORE INTO vecs(chunk_id, v) VALUES (?,?)",
+                            [(x["id"], keep[chash(x["text"])]) for x in con.execute(
+                                "SELECT id, text FROM chunks WHERE paper_id=?", (r["id"],)) if chash(x["text"]) in keep])
+            con.execute("UPDATE papers SET indexed_at=? WHERE id=?", (time.time(), r["id"]))
+            con.commit()
+            changed.append({"id": r["id"], "path": r["path"], "pages": res["reordered"]})
+            log(f"  re-read {os.path.basename(r['path'])}: pages {', '.join(map(str, res['reordered']))}")
+            if k % 50 == 0:
+                log(f"  {k}/{len(rows)} checked")
+    if changed:
+        con.execute("INSERT INTO chunks_fts(chunks_fts) VALUES ('optimize')")
+        con.commit()
+        embed(log=log)
+    log(f"{len(changed)} papers re-read in column order")
+    return changed
+
+
 def pick_device(device=None):
     import torch
 
@@ -607,10 +672,10 @@ _vec_cache = {}
 
 
 def load_vectors(con):
-    """All chunk vectors as one matrix, cached per process until the count changes."""
+    """All chunk vectors as one matrix, cached per process until their count or newest id changes."""
     import numpy as np
 
-    n = con.execute("SELECT COUNT(*) FROM vecs").fetchone()[0]
+    n = tuple(con.execute("SELECT COUNT(*), MAX(chunk_id) FROM vecs").fetchone())  # re-read passages get new ids
     if _vec_cache.get("n") != n:
         rows = con.execute("SELECT v.chunk_id, v.v, c.is_ref, p.folder, p.kind, COALESCE(p.source, p.path), p.id FROM vecs v JOIN chunks c ON c.id=v.chunk_id "
                            "JOIN papers p ON p.id=c.paper_id").fetchall()

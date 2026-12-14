@@ -17,6 +17,8 @@ HERE = Path(__file__).parent
 app = FastAPI()
 from .folders import router as folders_router  # noqa: E402
 app.include_router(folders_router)
+from .notebooks import router as notebooks_router  # noqa: E402
+app.include_router(notebooks_router)
 lock = threading.Lock()
 llm_lock = threading.Lock()
 job = {"running": False, "log": [], "result": None}
