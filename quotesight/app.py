@@ -17,6 +17,8 @@ HERE = Path(__file__).parent
 app = FastAPI()
 from .folders import router as folders_router  # noqa: E402
 app.include_router(folders_router)
+from .notebooks import router as notebooks_router  # noqa: E402
+app.include_router(notebooks_router)
 lock = threading.Lock()
 llm_lock = threading.Lock()
 job = {"running": False, "log": [], "result": None}
@@ -66,25 +68,45 @@ def api_config():
             "models": {n: cfg["llm"].get(f"{n}_model") or "default" for n in llm.BACKENDS},
             "ui_language": cfg["app"].get("ui_language", "en"),
             "effort": cfg["llm"].get(f"{cfg['llm']['backend']}_effort"),
-            "efforts": {n: cfg["llm"].get(f"{n}_effort") for n in llm.BACKENDS}, "choices": LLM_CHOICES,
+            "efforts": {n: cfg["llm"].get(f"{n}_effort") for n in llm.BACKENDS}, "choices": llm_choices(),
             "search_both": bool(cfg["search"].get("both"))}
 
 
-LLM_CHOICES = {"claude": {"models": ["haiku", "sonnet", "opus"], "efforts": ["low", "medium", "high", "xhigh", "max"]},
-               "codex": {"models": [], "efforts": ["minimal", "low", "medium", "high"]}}
+CODEX_FALLBACK = {"gpt-6.2-sol": ["low", "medium", "high", "xhigh", "max"]}
+
+
+def codex_models():
+    """Models the Codex CLI lists (from its own cache, so new models appear without an update): slug -> efforts."""
+    try:
+        d = json.loads((Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex") / "models_cache.json").read_text(encoding="utf-8"))
+        out = {m["slug"]: [e["effort"] for e in m.get("supported_reasoning_levels") or [] if e.get("effort") != "persistent"]
+               for m in (d.get("models", d) if isinstance(d, dict) else d) if m.get("visibility") == "list" and m.get("slug")}
+        return out or CODEX_FALLBACK
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return CODEX_FALLBACK
+
+
+def llm_choices():
+    cm = codex_models()
+    cur = config.get()["llm"].get("codex_model") or ""
+    return {"claude": {"models": ["haiku", "sonnet", "opus"], "efforts": ["low", "medium", "high", "xhigh", "max"]},
+            "codex": {"models": list(cm), "efforts": cm.get(cur) or ["low", "medium", "high", "xhigh", "max"]}}
 
 
 @app.post("/api/settings/llm")
 def api_settings_llm(body: dict):
     """Model and effort for one backend, picked from the status bar; used by search, close reading and chat."""
     b = body.get("backend")
-    ch = LLM_CHOICES.get(b)
+    ch = llm_choices().get(b)
     if not ch:
         raise HTTPException(400)
     if body.get("model") is not None:
         if ch["models"] and body["model"] not in ch["models"]:
             raise HTTPException(400)
         config.set_value("llm", f"{b}_model", body["model"])
+        ch = llm_choices()[b]
+        if config.get()["llm"].get(f"{b}_effort") not in ch["efforts"]:  # the new model lacks the old effort level
+            config.set_value("llm", f"{b}_effort", "medium" if "medium" in ch["efforts"] else ch["efforts"][0])
     if body.get("effort") is not None:
         if body["effort"] not in ch["efforts"]:
             raise HTTPException(400)
@@ -660,7 +682,8 @@ def api_closeread_job(jid: str):
 
 @app.get("/api/hud")
 def api_hud():
-    return hud
+    """limits_by: each engine's own usage windows, so the bars follow the engine picked in the status bar."""
+    return dict(hud, limits_by={"claude": hud["limits"], "codex": llm.codex_limits()})
 
 
 @app.get("/api/stats")

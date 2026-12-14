@@ -179,6 +179,37 @@ def call_codex(system, user, schema, usage, emit, model=None):
     return _json_from_text(text)
 
 
+def codex_limits():
+    """The Codex account's 5-hour and weekly windows, from the newest Codex session log that has them.
+    `codex exec --json` does not stream them, but every Codex run (ours or the user's own) logs them."""
+    home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex") / "sessions"
+    try:
+        files = sorted(home.glob("*/*/*/rollout-*.jsonl"), key=lambda f: f.stat().st_mtime, reverse=True)[:8]
+    except OSError:
+        return None
+    for f in files:
+        try:
+            lines = f.read_text(encoding="utf-8", errors="replace").splitlines()
+        except OSError:
+            continue
+        for line in reversed(lines):
+            if '"rate_limits"' not in line:
+                continue
+            try:
+                rl = (json.loads(line).get("payload") or {}).get("rate_limits") or {}
+            except ValueError:
+                continue
+            out = {}
+            for w in (rl.get("primary"), rl.get("secondary")):
+                if w and w.get("used_percent") is not None:
+                    gone = (w.get("resets_at") or 0) and w["resets_at"] < time.time()  # window reset since this log
+                    out["five_hour" if (w.get("window_minutes") or 0) <= 1440 else "seven_day"] = {
+                        "used": 0 if gone else w["used_percent"] / 100, "resets_at": None if gone else w.get("resets_at")}
+            if out:
+                return out
+    return None
+
+
 # To add a model or provider: write call_<name>(system, user, schema, usage, emit) like the two above,
 # register it here, and add <name>_model / <name>_effort to [llm] in the config. See prompts/add_model.md.
 BACKENDS = {"claude": call_claude, "codex": call_codex}

@@ -190,6 +190,9 @@ def main_index(argv=None):
     up.add_argument("--no-embed", action="store_true")
     up.add_argument("--no-meta", action="store_true")
     sub.add_parser("embed", help="compute vectors for chunks that have none (resumable)")
+    cp = sub.add_parser("columns", help="re-read papers whose multi-column pages were stored read straight across (keeps ids)")
+    cp.add_argument("paths", nargs="*", help="only these PDF files (default: every indexed paper)")
+    cp.add_argument("-j", "--workers", type=int)
     mp = sub.add_parser("meta", help="look up title, authors, journal and DOI on Crossref")
     mp.add_argument("--force", action="store_true")
     sub.add_parser("stats", help="index size and counts")
@@ -215,6 +218,8 @@ def main_index(argv=None):
                                      meta_after=not a.no_meta, log=log)))
     elif a.cmd == "embed":
         print(core.embed(log=log))
+    elif a.cmd == "columns":
+        print(json.dumps(core.reread_columns(workers=a.workers, only=a.paths or None, log=log)))
     elif a.cmd == "meta":
         from . import meta
         print(json.dumps(meta.update_meta(force=a.force, log=log)))

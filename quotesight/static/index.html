@@ -114,6 +114,37 @@ main { flex: 1; display: grid; grid-template-columns: minmax(190px, var(--f1, 22
 #c1 { grid-column: 1; grid-row: 1; } .gut[data-g="1"] { grid-column: 2; grid-row: 1; } #c2 { grid-column: 3; grid-row: 1; }
 .gut[data-g="2"] { grid-column: 4; grid-row: 1; }
 #c3 { grid-column: 5; grid-row: 1; }
+#nbd { display: none; }
+body.nb-open main { grid-template-columns: minmax(190px, var(--f1, 22fr)) 6px minmax(240px, var(--f2, 33fr)) 6px minmax(260px, var(--f3, 45fr)) 6px min(360px, 28vw); }
+body.nb-open #nbd { display: flex; flex-direction: column; grid-column: 7; grid-row: 1; padding: 0; overflow: hidden; }
+#nbd .nbh { display: flex; align-items: center; gap: 6px; padding: 10px 10px 8px 12px; border-bottom: 1px solid var(--line); }
+#nbd .nbh svg { width: 15px; height: 15px; flex: none; color: var(--accent); }
+#nbname { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; border: 0; background: none; padding: 4px 6px; border-radius: 7px; font-weight: 600; font-size: 13.5px; text-align: left; }
+#nbname:hover { background: var(--chip); }
+#nbname .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#nbname .car { color: var(--muted); font-weight: 400; }
+#nbclose { border: 0; background: none; color: var(--muted); font-size: 18px; line-height: 1; padding: 2px 6px; border-radius: 6px; }
+#nbclose:hover { color: var(--ink); background: var(--chip); }
+#nbd .nbsub { padding: 6px 14px 0; color: var(--muted); font-size: 11.5px; }
+#nblist { flex: 1; overflow-y: auto; padding: 8px 10px 30px; display: flex; flex-direction: column; gap: 8px; }
+#nblist .empty { padding: 30px 10px; font-size: 13px; line-height: 1.6; }
+.nbc { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; cursor: grab; }
+.nbc.drag { opacity: .4; }
+.nbc.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.nbc:focus { outline: none; }
+.nbc.over-top { box-shadow: 0 -3px 0 var(--accent); } .nbc.over-bot { box-shadow: 0 3px 0 var(--accent); }
+.nbc .h { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+.nbc .h .pg, .nbc .h .tag { flex: none; white-space: nowrap; }
+.nbc .h .src { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nbc .h .src:hover { color: var(--accent); text-decoration: underline; cursor: pointer; }
+.nbc .nbx { margin-left: auto; border: 0; background: none; color: var(--muted); padding: 0 4px; font-size: 15px; line-height: 1; opacity: 0; }
+.nbc:hover .nbx, .nbc .nbx:focus-visible { opacity: 1; }
+.nbc .q { font-family: Georgia, serif; font-size: 13.5px; line-height: 1.5; cursor: pointer; }
+.nbc .q:hover { color: color-mix(in srgb, var(--accent) 45%, var(--ink)); }
+.nbc textarea { display: block; width: 100%; margin-top: 6px; resize: none; overflow: hidden; min-height: 0; padding: 4px 7px; font: inherit; font-size: 12.5px; line-height: 1.5; border: 1px solid transparent; border-radius: 7px; background: var(--chip); color: var(--ink); }
+.nbc textarea:placeholder-shown { background: none; }
+.nbc textarea:focus { outline: none; border-color: var(--accent); background: var(--panel); }
+#nbbtn[aria-expanded="true"] { color: var(--accent); }
 .gut { cursor: col-resize; position: relative; }
 .gut::after { content: ""; position: absolute; top: 50%; left: 1px; width: 4px; height: 44px; margin-top: -22px; border-radius: 2px; background: var(--line); transition: background .15s; }
 .gut:hover::after, .gut.drag::after { background: var(--accent); }
@@ -197,6 +228,10 @@ body.dragging iframe, body.dragging canvas { pointer-events: none; }
 #toast.on { opacity: 1; }
 .card.sel { background: var(--sel); border-color: var(--line); }
 .card .t { font-weight: 600; font-size: 13px; line-height: 1.35; }
+.li .ci { display: block; font-size: 11.5px; font-weight: 400; color: var(--muted); margin-top: 3px; }
+.card .ci { font-size: 11.5px; font-weight: 400; color: var(--muted); margin-top: 3px; }
+#c2 .cite { font-size: 12.5px; font-weight: 400; color: var(--muted); margin: -2px 0 4px; }
+.card .f:empty { display: none; }
 .card .f { color: var(--muted); font-size: 11.5px; margin-top: 2px; word-break: break-all; }
 .tags { display: flex; gap: 4px; margin-top: 5px; flex-wrap: wrap; align-items: center; }
 .tag { font-size: 11px; border-radius: 4px; padding: 0 6px; }
@@ -243,7 +278,7 @@ body.dragging iframe, body.dragging canvas { pointer-events: none; }
 #colorpop .cp-f button { padding: 4px 10px; font-size: 12px; }
 .pagewrap { position: relative; margin: 0 auto 10px; box-shadow: 0 1px 6px rgba(0,0,0,.15); background: #fff; }
 .pagewrap canvas { display: block; }
-.textLayer { position: absolute; inset: 0; overflow: hidden; line-height: 1; text-align: initial; opacity: 1; }
+.textLayer { position: absolute; inset: 0; overflow: clip;  /* clip, not hidden: a hidden box can still be scrolled by scrollIntoView, which slid the text off the page */ line-height: 1; text-align: initial; opacity: 1; }
 .textLayer span, .textLayer br { color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; }
 .textLayer span.hl2 { background: var(--hl); border-radius: 2px; }
 /* PDF highlight follows the quote's stance; the page is always white, so one set of tints fits both themes */
@@ -309,6 +344,26 @@ body.dragging iframe, body.dragging canvas { pointer-events: none; }
 .finding .fnote { margin-left: auto; border: 0; background: none; padding: 0 6px; color: var(--muted); opacity: 0; font-size: 13px; }
 .finding:hover .fnote, .finding .fnote:focus-visible { opacity: 1; }
 .finding .fnote ~ .mdel { margin-left: 0; }
+/* Notebook: the bookmark on each quote card (filled when the passage is in the current notebook) and the top-bar chip */
+.finding .fnb { margin-left: auto; border: 0; background: none; padding: 0 4px; color: var(--muted); opacity: 0; line-height: 1; display: inline-flex; }
+.finding .fnote ~ .fnb { margin-left: 0; }
+.finding .fnb ~ .mdel { margin-left: 0; }
+.finding:hover .fnb, .finding .fnb:focus-visible, .finding .fnb.on { opacity: 1; }
+.finding .fnb.on { color: var(--accent); }
+.finding .fnb svg, #nbbtn svg { width: 14px; height: 14px; }
+.finding .fnb.on svg path { fill: currentColor; }
+header #nbbtn svg { width: 15px; height: 15px; flex: none; }
+#nbbtn { display: inline-flex; align-items: center; gap: 5px; max-width: 220px; }
+#nbbtn .nbn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#nbpop { position: fixed; inset: auto; margin: 0; width: 260px; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink); box-shadow: var(--hud-shadow); font-size: 13px; }
+#nbpop .sc-h { padding: 4px 8px; color: var(--muted); font-size: 11.5px; }
+#nbpop .nbi { display: flex; width: 100%; gap: 8px; align-items: center; border: 0; background: none; padding: 6px 8px; border-radius: 7px; text-align: left; }
+#nbpop .nbi:hover { background: var(--chip); }
+#nbpop .nbi[aria-pressed="true"] { font-weight: 600; }
+#nbpop .nbi .c { margin-left: auto; color: var(--muted); font-weight: 400; }
+#nbpop .sc-foot { display: flex; gap: 6px; border-top: 1px solid var(--line); margin-top: 4px; padding-top: 6px; }
+#nbpop .sc-foot button { font-size: 12.5px; padding: 4px 8px; }
+#markpop .mk-f .nbadd { margin-right: auto; }
 #markpop { position: fixed; inset: auto; margin: 0; width: min(360px, calc(100vw - 24px)); padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink); box-shadow: var(--hud-shadow); font-size: 13px; }
 #markpop .mk-h { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
 #markpop .mk-h .sp { flex: 1; }
@@ -782,6 +837,8 @@ body:not(.task-read) #settings [data-for="read"], body:not(.task-search) #settin
     <button type="button" data-task="read" aria-pressed="false">Close read</button><button type="button" data-task="search" aria-pressed="false">Search a topic</button>
   </div>
   <div class="hr">
+  <button id="nbbtn" class="hbtn" type="button" aria-expanded="false" aria-controls="nbd" title="Notebook: where added passages go"></button>
+  <div id="nbpop" popover aria-label="Notebooks"></div>
   <button id="htog" class="hbtn" type="button" title="Searches and documents you opened before">History <span id="hn"></span></button>
   <button id="vtog" class="hbtn" type="button" title="Select a word in a quote or on the PDF page, then click &quot;+ word&quot;">Vocabulary <span id="vn"></span></button>
   <div id="setwrap">
@@ -918,6 +975,7 @@ body:not(.task-read) #settings [data-for="read"], body:not(.task-search) #settin
   <div class="col" id="c2"><div class="empty">Pick a paper on the left to see its quotes</div></div>
   <div class="gut" data-g="2" title="drag to resize, double-click to reset"></div>
   <div class="col" id="c3"><div class="empty">Click a quote to see it highlighted on the PDF page</div></div>
+  <aside class="col" id="nbd" aria-label="Notebook"></aside>
 </main>
 <footer id="hud">
   <div class="row">
@@ -938,6 +996,9 @@ const $ = s => document.querySelector(s);
 const esc = s => (s || "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 const short = f => (f || "").replace(/_reading_notes_and_lit\w*$/, "").replace(/_/g, " ");
 const authShort = a => { if (!a) return ""; const L = a.split("; ").map(x => x.split(",")[0]); return L.length === 1 ? L[0] : L.length === 2 ? L[0] + " and " + L[1] : L[0] + " et al."; };
+/* In-text citation, e.g. "Sweet et al., 2016": the vault's file name already has this form; otherwise authors + year. */
+const citeShort = p => { if (!p) return ""; const m = (p.file || p.filename || "").replace(/\.pdf$/i, "").match(/^(.+?,\s*\d{4}[a-z]?)(?![\d])/);
+  if (m) return m[1]; const a = authShort(p.authors), y = String(p.year || "").match(/\d{4}/); return a ? a + (y ? ", " + y[0] : "") : ""; };
 const authLong = a => { if (!a) return ""; const L = a.split("; "); return L.length > 6 ? L.slice(0, 6).join("; ") + "; et al." : L.join("; "); };
 const STANCE = {support: "supports", refute: "refutes", context: "context", match: "match", core: "Core claim", method: "Method & evidence", notable: "Notable"};
 const SL = k => t(STANCE[k]);
@@ -1008,7 +1069,7 @@ const ZH = {
   "Delete": "删除", "Nothing archived": "没有归档的记录",
   "Delete this search? (It moves to data/history/trash, where you can recover it by hand.)": "删除这条搜索记录？（移到 data/history/trash，需要时可以手动找回）",
   "Vocabulary": "生词库", "Core": "核心", "Method": "方法", "From the search": "来自检索", "Search highlights": "叠加检索高亮", "Overlay the highlights of an earlier search on this PDF": "把以前某次检索的高亮叠加到这份 PDF 上",
-  "Overlay the quotes of a search that used this file": "叠加一次用到这个文件的检索", "None": "不叠加", "No earlier search quoted this file yet.": "还没有哪次检索引用过这个文件。", "Model": "模型", "Effort": "强度", "Model and effort": "模型和强度", "Could not save the setting": "设置没能保存",
+  "Overlay the quotes of a search that used this file": "叠加一次用到这个文件的检索", "None": "不叠加", "No earlier search quoted this file yet.": "还没有哪次检索引用过这个文件。", "Model": "模型", "Effort": "强度", "Engine": "引擎", "Model and effort": "模型和强度", "Could not save the setting": "设置没能保存",
   "Used by search, close reading and chat. Higher effort and larger models are slower and use more of your usage limit.": "检索、精读和聊天都用这个设置。强度越高、模型越大，越慢，也越费额度。", "Queries": "检索词", "Discuss these results": "围绕这些结果讨论", "Continue the discussion": "继续讨论", "Discuss": "讨论",
   "Claude has your topic and the {n} quotes found as background; numbers like [3] link to a quote.": "Claude 已经知道你的话题和检索到的 {n} 句原文；回答里的 [3] 这类编号可以点开对应原文。",
   "Ask about these results (Enter to send, Shift+Enter for a new line)": "就这些结果提问（回车发送，Shift+回车换行）", "Send": "发送",
@@ -1338,7 +1399,7 @@ function setTask(tk, silent) {
     if (SRCH) { show(SRCH.res); if (SRCH.k >= 0) selectPaper(SRCH.k); } else { $("#c1b").innerHTML = `<div class="empty">${t("Type a claim or topic to start")}</div>`; restoreLast(); }
     $("#q").focus();
   }
-  renderEmpty();
+  renderEmpty(); if (typeof renderNBbtn === "function") renderNBbtn();
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-task]"); if (b) { setTask(b.dataset.task); return; }
@@ -1384,10 +1445,13 @@ let moreDone = false, res = null, papers = [], filter = "all", curPaper = null, 
 function setHud(h) {
   if (!h) return;
   lastHud = h;
-  const L = h.limits || {};
+  const L = (h.limits_by ? h.limits_by[llmBackend()] : h.limits) || {};
   for (const [k, id] of [["five_hour", "5"], ["seven_day", "7"]]) {
     const w = L[k];
-    if (!w || w.used == null) continue;
+    if (!w || w.used == null) {  /* no reading yet for this engine */
+      $("#h" + id).textContent = "–"; $("#m" + id).querySelector("i").style.width = "0"; $("#m" + id).className = "tbar"; $("#r" + id).textContent = "";
+      continue;
+    }
     const pct = Math.round(w.used * 100);
     $("#h" + id).textContent = pct + "%";
     const m = $("#m" + id);
@@ -1413,7 +1477,9 @@ function renderLlmPop() {
   const b = llmBackend(), ch = (CFG.choices || {})[b]; if (!ch) { $("#llmpop").innerHTML = ""; return; }
   const cur = CFG.models[b], eff = (CFG.efforts || {})[b];
   const row = (kind, list, on) => list.map(v => `<button type="button" data-${kind}="${v}" aria-pressed="${v === on}">${esc(v)}</button>`).join("");
-  $("#llmpop").innerHTML = (ch.models.length ? `<div class="sc-h">${t("Model")}</div><div class="lp-row">${row("model", ch.models, cur)}</div>` : "")
+  const bs = CFG.backends || [];
+  $("#llmpop").innerHTML = (bs.length > 1 ? `<div class="sc-h">${t("Engine")}</div><div class="lp-row">${bs.map(x => `<button type="button" data-backend="${x.name}" aria-pressed="${x.name === b}">${esc(x.label)}</button>`).join("")}</div>` : "")
+    + (ch.models.length ? `<div class="sc-h">${t("Model")}</div><div class="lp-row">${row("model", ch.models, cur)}</div>` : "")
     + `<div class="sc-h">${t("Effort")}</div><div class="lp-row">${row("effort", ch.efforts, eff)}</div>`
     + `<p class="lp-hint">${t("Used by search, close reading and chat. Higher effort and larger models are slower and use more of your usage limit.")}</p>`;
 }
@@ -1421,6 +1487,12 @@ $("#llmpop").addEventListener("toggle", e => { if (e.newState !== "open") return
   const r = $("#llmbtn").getBoundingClientRect(), p = $("#llmpop");
   p.style.left = r.left + "px"; p.style.top = (r.top - p.offsetHeight - 6) + "px"; });
 $("#llmpop").addEventListener("click", async e => {
+  const eng = e.target.closest("button[data-backend]");
+  if (eng) {  /* switch engine in one click: same depth (precise/broad), same prompts */
+    const m = $("#mode").value, dep = m.includes(":") ? ":" + m.split(":")[1] : "";
+    $("#mode").value = eng.dataset.backend + dep; $("#mode").onchange(); renderLlmPop();
+    $("#llmpop").style.top = ($("#llmbtn").getBoundingClientRect().top - $("#llmpop").offsetHeight - 6) + "px"; return;
+  }
   const b = e.target.closest("button[data-model], button[data-effort]"); if (!b) return;
   const body = {backend: llmBackend()}; if (b.dataset.model) body.model = b.dataset.model; else body.effort = b.dataset.effort;
   const c = await fetch("/api/settings/llm", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)}).then(r => r.ok ? r.json() : null).catch(() => null);
@@ -1464,7 +1536,7 @@ function renderRecent() {
   const rows = LIB.filter(r => r.opened && (!q || [r.title, r.filename].join(" ").toLowerCase().includes(q)))
     .filter((r, i, a) => a.findIndex(x => x.id === r.id) === i).sort((a, b) => b.opened - a.opened);
   $("#hlist").innerHTML = rows.map(r => `<div class="hi" data-doc="${r.id}" role="button" tabindex="0"><div class="c">${esc(r.title || r.filename)}</div>
-    <div class="m">${new Date(r.opened * 1000).toLocaleString([], {month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit"})}${r.read ? " · " + t("close-read") : ""}</div></div>`).join("")
+    <div class="m">${citeShort(r) ? esc(citeShort(r)) + " · " : ""}${new Date(r.opened * 1000).toLocaleString([], {month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit"})}${r.read ? " · " + t("close-read") : ""}</div></div>`).join("")
     || `<div class="hi m">${t("No file opened yet")}</div>`;
 }
 $("#hlist").addEventListener("click", e => {
@@ -1567,6 +1639,7 @@ const relOK = f => !f.relevance || (REL[f.relevance] || 2) >= REL[$("#srel").val
 const RELL = {high: "high relevance", medium: "medium relevance", low: "low relevance"};
 function show(r) {
   res = r; CR = null; crHL = null; CHAT = false;
+  if (typeof renderNBbtn === "function") setTimeout(renderNBbtn);
   curPaper = null;
   const by = new Map();
   for (const f of r.findings.filter(relOK)) {
@@ -1599,14 +1672,16 @@ function renderList() {
       const st = [...new Set(p.findings.map(f => f.stance))];
       return `<div class="card" data-i="${i}">
         <div class="t">${esc(p.paper.title || p.paper.file)}</div>
-        <div class="f">${p.paper.authors ? esc(authShort(p.paper.authors)) + (p.paper.journal ? " · " + esc(p.paper.journal) : "") + (p.paper.year ? " · " + esc(p.paper.year) : "") : esc(p.paper.file)}</div>
+        ${citeShort(p.paper) ? `<div class="ci">${esc(citeShort(p.paper))}</div>` : ""}
+        <div class="f">${p.paper.journal ? esc(p.paper.journal) : citeShort(p.paper) ? "" : esc(p.paper.file)}</div>
         <div class="tags">${(res.kinds || []).length > 1 || res.scope === "both" ? `<span class="tag kind">${t(p.paper.kind === "report" ? "Report" : "Paper")}</span>` : ""}${st.map(s => `<span class="tag ${s}">${SL(s)}</span>`).join("")}${isBoost(p) ? `<span class="rk star">★</span>` : ""}${p.score10 != null ? `<span class="rk" title="${t("Overall relevance: whole-paper retrieval share, the model's quote relevance (plus similarity adjusted toward the papers you marked), each scaled to 0 to 1, averaged and multiplied by 10")}">${p.score10.toFixed(1)} / 10</span>` : ""}${p.move ? `<span class="rk mv ${p.move > 0 ? "up" : "down"}">${p.move > 0 ? "↑" : "↓"}${Math.abs(p.move)}</span>` : ""}
           ${(() => { const n = marks.filter(m => m.pdf === p.paper.pdf).length; return n ? `<span class="minetag">${t("My highlights")} ${n}</span>` : ""; })()}</div>
       </div>`;
     }).join("");
   const exList = papers.map((p, i) => ({p, i})).filter(({p}) => p.extra).map(({p, i}) => `<div class="card extra" data-i="${i}">
         <div class="t">${esc(p.paper.title || p.paper.file)}</div>
-        <div class="f">${p.paper.authors ? esc(authShort(p.paper.authors)) + (p.paper.journal ? " · " + esc(p.paper.journal) : "") + (p.paper.year ? " · " + esc(p.paper.year) : "") : esc(p.paper.file)}</div>
+        ${citeShort(p.paper) ? `<div class="ci">${esc(citeShort(p.paper))}</div>` : ""}
+        <div class="f">${p.paper.journal ? esc(p.paper.journal) : citeShort(p.paper) ? "" : esc(p.paper.file)}</div>
         <div class="tags"><button type="button" class="xadd" data-i="${i}">${t("Add to results")}</button></div></div>`).join("");
   const more = res && res.claim && !res.marksView
     ? `<div class="moreh">${exList ? t("More related papers (not screened by the model)") : ""}</div>${exList}<button type="button" id="moreBtn">${t(moreDone ? "Even more related papers" : "More related papers")}</button>` : "";
@@ -1723,6 +1798,7 @@ function selectPaper(i, show = true) {
   curPaper.view = [...curPaper.findings, ...mine];
   $("#c2").innerHTML = `
     <h2>${esc(p.title || p.file)}</h2>
+    ${citeShort(p) ? `<div class="cite">${esc(citeShort(p))}</div>` : ""}
     ${p.authors ? `<div class="auth">${esc(authLong(p.authors))}</div>` : ""}
     <div class="sub">${[p.journal ? "<i>" + esc(p.journal) + "</i>" : "", p.year ? esc(p.year) : "", p.doi ? `<a href="https://doi.org/${esc(p.doi)}" target="_blank">doi:${esc(p.doi)}</a>` : ""].filter(Boolean).join(" · ")}</div>
     <div class="actions">
@@ -1734,7 +1810,7 @@ function selectPaper(i, show = true) {
       <div class="finding ${f.stance}${f.mine ? " mine" : ""}" data-k="${k}">
         <div class="h"><span class="tag ${f.stance}">${SL(f.stance)}</span>${f.mine ? `<span class="minetag">${t("My highlights")}</span>` : ""} p.${f.page}
           ${f.relevance ? `<span class="rel ${f.relevance}">${t(RELL[f.relevance])}</span>` : ""}
-          ${f.mine || f.hid ? `<button class="fnote" type="button" title="${t("Note, color, range")}">✎</button>` : ""}${f.mine ? `<button class="mdel" type="button" data-id="${esc(f.mark_id)}" title="${t("Delete this highlight")}">×</button>` : ""}
+          ${f.mine || f.hid ? `<button class="fnote" type="button" title="${t("Note, color, range")}">✎</button>` : ""}${nbBtn(f, p)}${f.mine ? `<button class="mdel" type="button" data-id="${esc(f.mark_id)}" title="${t("Delete this highlight")}">×</button>` : ""}
           ${f.verified ? "" : `<span class="unver" title="${t("This quote was not found word for word in the passage; check it")}">${t("unverified")}</span>`}</div>
         <div class="quote">${fmtQuote(f.quote)}</div>
         ${f.note ? `<div class="note">${esc(f.note)}</div>` : ""}
@@ -1825,7 +1901,7 @@ async function showFinding(k) {
   const f = curPaper.view[k];
   document.querySelectorAll(".finding").forEach(e => e.classList.toggle("active", +e.dataset.k === k));
   const prev = target && target.page;
-  target = {page: f.page, quotes: [cleanMd(f.quote)]};
+  target = {page: f.page, quotes: [cleanMd(f.quote)], k: !f.mine && !f.hid && !f.sov ? k : null};
   if (pdfId !== f.paper.id || !pdfDoc || !$("#pages") || $("#pdfbar").dataset.task !== (CR ? "read" : "search")) { if (!(await openPdf(f.paper))) return; }
   $("#pages").dataset.stance = f.stance;
   if (prev && prev !== f.page) drawText(prev);  // clear the previous quote's highlight
@@ -1853,6 +1929,27 @@ const cleanMd = s => stripCites(s).replace(/<sup>(.*?)<\/sup>/g, (_, x) => mapAl
 // *italic* in a quote (a Greek letter, a species name) is shown as italic instead of with the asterisks
 const fmtQuote = s => esc(cleanMd(s)).replace(/\*(?!\s)([^*\n]{1,40}?)(?<!\s)\*/g, "<em>$1</em>");
 const norm = s => s.normalize("NFKC").toLowerCase().replace(/[^a-z0-9]/g, "");
+/* A quote with no exact match on the page (one saved while its paper's columns were stored mixed up): mark, line
+   by line, the stretches of at least ~4 words that the quote contains, so it is still shown where it is. Each line
+   is matched on its own, because some PDFs store their text row by row across all columns. */
+function fragRanges(divs, quote) {
+  const q = norm(quote), G = 12, MIN = 20, grams = new Set();
+  for (let i = 0; i + G <= q.length; i++) grams.add(q.slice(i, i + G));
+  const out = [];
+  divs.forEach((d, i) => {
+    const t = d.textContent, map = [];
+    let s = "";
+    for (let k = 0; k < t.length; k++) for (const ch of norm(t[k])) { s += ch; map.push(k); }
+    for (let a = 0; a + G <= s.length;) {
+      if (!grams.has(s.slice(a, a + G))) { a++; continue; }
+      let e = a + G;
+      while (e < s.length && q.includes(s.slice(a, e + 1))) e++;
+      if (e - a >= MIN || (a === 0 && e === s.length && e - a >= G)) out.push({b: [i, map[a]], e: [i, map[e - 1]]});
+      a = e;
+    }
+  });
+  return out;
+}
 function coverSpans(divs, targets, W = 24, step = 8) {
   const owner = []; let str = "";
   divs.forEach((d, i) => { const t = norm(d.textContent); str += t; for (let k = 0; k < t.length; k++) owner.push(i); });
@@ -2086,7 +2183,8 @@ async function drawText(n) {
   if (target && target.page === n) for (const q of target.quotes) {
     let r = exactRange(textDivs, q), fb = false;
     if (!r) { r = exactRange(textDivs, q, true); fb = !!r; }
-    if (r) first = first || markRange(textDivs, r, undefined, fb);
+    if (r) first = first || markRange(textDivs, r, undefined, fb, target.k != null ? "q:" + target.k : undefined);
+    else if ((r = fragRanges(textDivs, q)).length) r.forEach(x => { const m = markRange(textDivs, x, undefined, false, target.k != null ? "q:" + target.k : undefined); first = first || m; });
     else coverSpans(textDivs, [q]).forEach((on, i) => { if (on) { textDivs[i].classList.add("hl2"); first = first || textDivs[i]; } });
   }
   drawBands(P);
@@ -2117,7 +2215,7 @@ function drawBands(P) {
     for (const L of lines) {
       const d = document.createElement("div");
       d.className = "band " + key.split("|")[0] + ((key.split("|")[1] || "").startsWith("s:") ? " sov" : "");
-      Object.assign(d.style, {left: (L.l - 1) + "px", top: (L.t - 1) + "px", width: (L.r - L.l + 2) + "px", height: (L.b - L.t + 2 + Math.round((L.b - L.t) * 0.18)) + "px"});  // a little below the text box, so the underline clears the descenders
+      Object.assign(d.style, {left: (L.l - 1) + "px", top: (L.t - 1) + "px", width: (L.r - L.l + 2) + "px", height: (L.b - L.t + 1) + "px"});  // the text box already reaches below the descenders, so the underline sits at its bottom edge
       layer.append(d);
     }
   }
@@ -2259,6 +2357,7 @@ const sMenu = vEl("selmenu", "div");
 let vSel = null, mSel = null;
 document.addEventListener("mouseup", ev => {
   if (sMenu.contains(ev.target) || vPop.contains(ev.target)) return;
+  if (ev.target.closest && ev.target.closest("button")) { sMenu.style.display = "none"; vSel = mSel = null; return; }
   setTimeout(() => {
     const s = window.getSelection(), word = s.toString().replace(/\s+/g, " ").trim();
     const node = s.rangeCount && s.getRangeAt(0).startContainer;
@@ -2363,7 +2462,8 @@ for (const [id, key] of [["smax", "qsMax"], ["sper", "qsPer"], ["srel", "qsMinRe
 { let v = "system"; try { v = localStorage.getItem("quotesightTheme") || "system"; } catch (e) {} setTheme(v); }
 $("#lang").onclick = () => setLang(LANG === "zh" ? "en" : "zh");
 $("#q").addEventListener("keydown", e => { if (e.key === "Enter" && !$("#go").disabled) search(); });
-$("#mode").onchange = () => { setModelLabel($("#mode").value); try { localStorage.setItem("qsMode", $("#mode").value); } catch (e) {} };
+$("#mode").onchange = () => { setModelLabel($("#mode").value);
+  fetch("/api/hud").then(r => r.json()).then(setHud).catch(() => {}); try { localStorage.setItem("qsMode", $("#mode").value); } catch (e) {} };
 async function runUpdate() {
   $("#idxbar").hidden = true;
   await fetch("/api/update", {method: "POST"});
@@ -2426,17 +2526,20 @@ MP.setAttribute("popover", ""); MP.setAttribute("role", "dialog"); MP.setAttribu
 let MPref = null, MPtimer = null, RESEL = null;
 function mpItem(ref) {
   if (ref.type === "m") return marks.find(m => m.id === ref.id);
+  if (ref.type === "q") return curPaper ? curPaper.view[+ref.id] : null;
+  if (ref.type === "s") return sovQuotes()[+ref.id] || null;
   return CR && CR.read ? CR.read.highlights.find(h => h.id === ref.id) : null;
 }
 function openMarkPop(ref, x, y) {
   const it = mpItem(ref); if (!it) return;
   MPref = ref;
-  const cur = ref.type === "m" ? it.stance : KSTANCE[it.kind], kinds = CKINDS.includes(cur) ? CKINDS : ["support", "refute", "context"];
+  const quoteOnly = ref.type === "q" || ref.type === "s", hasNb = quoteOnly ? nbHasRef(ref) : null;
+  const cur = ref.type === "m" ? it.stance : quoteOnly ? it.stance : KSTANCE[it.kind], kinds = quoteOnly ? [cur] : CKINDS.includes(cur) ? CKINDS : ["support", "refute", "context"];
   MP.innerHTML = `<div class="mk-h">${kinds.map(k => `<button type="button" class="kb ${k}" data-k="${k}" aria-pressed="${k === cur}">${SL(k)}</button>`).join("")}<span class="sp"></span>
-      ${ref.type === "a" ? `<span class="hint">${t("AI highlight")}</span>` : `<span class="hint">${t("My highlights")}</span>`}</div>
+      ${quoteOnly ? `<span class="hint">${t(ref.type === "s" ? "From the search" : "Search quote")}</span>` : ref.type === "a" ? `<span class="hint">${t("AI highlight")}</span>` : `<span class="hint">${t("My highlights")}</span>`}</div>
     <div class="mq">${esc(cleanMd(it.quote || it.text || ""))}</div>
-    <textarea id="mpnote" placeholder="${t("Write a note…")}" aria-label="${t("Note")}">${esc((ref.type === "m" ? it.note : it.mynote) || "")}</textarea>
-    <div class="mk-f">${ref.type === "m" ? `<button type="button" class="del" data-act="del">${t("Delete")}</button><button type="button" data-act="resel">${t("Re-select range")}</button>` : ""}
+    <textarea id="mpnote" placeholder="${t(quoteOnly ? "Write a note; it goes into the notebook with the quote…" : "Write a note…")}" aria-label="${t("Note")}">${esc((quoteOnly ? hasNb && hasNb.note : ref.type === "m" ? it.note : it.mynote) || "")}</textarea>
+    <div class="mk-f">${nbPopBtn(ref)}${ref.type === "m" ? `<button type="button" class="del" data-act="del">${t("Delete")}</button><button type="button" data-act="resel">${t("Re-select range")}</button>` : ""}
       <button type="button" class="primary" data-act="done">${t("Done")}</button></div>`;
   MP.showPopover();
   MP.style.left = Math.max(8, Math.min(x, innerWidth - MP.offsetWidth - 8)) + "px";
@@ -2446,6 +2549,8 @@ function openMarkPop(ref, x, y) {
 }
 async function mpSave(body) {
   const it = mpItem(MPref); if (!it) return;
+  if ("note" in body) { const had = nbHasRef(MPref), n = nbCur(); if (had && had.note !== body.note) { had.note = body.note; await nbJSON(`/api/notebooks/${n.id}/items/${had.id}/note`, {note: body.note}); renderNBD(); } }
+  if (MPref.type === "q" || MPref.type === "s") return;
   if (MPref.type === "m") {
     if ("note" in body) it.note = body.note;
     if (body.stance) it.stance = body.stance;
@@ -2473,6 +2578,7 @@ MP.addEventListener("click", async e => {
     return;
   }
   const act = e.target.closest("[data-act]"); if (!act) return;
+  if (act.dataset.act === "nb") { await mpNoteNow(); const f = mpFinding(MPref); if (f) { await nbToggle(f.f, f.p, $("#mpnote").value); act.outerHTML = nbPopBtn(MPref); } return; }
   if (act.dataset.act === "done") MP.hidePopover();
   else if (act.dataset.act === "del") {
     if (!confirm(t("Delete this highlight?"))) return;
@@ -2485,9 +2591,202 @@ document.addEventListener("click", e => {
   const h = e.target.closest && e.target.closest(".textLayer [data-h]");
   if (!h || String(getSelection()).trim()) return;
   const [type, id] = [h.dataset.h.slice(0, 1), h.dataset.h.slice(2)];
-  if (type === "s") { const f = sovQuotes()[+id]; if (f) toast(SL(f.stance) + (f.note ? ": " + f.note : ""), 6000); return; }  // a search overlay quote
   openMarkPop({type, id}, e.clientX, e.clientY);
 });
+
+/* ---- Notebook: passages you keep from highlights and search quotes. A search topic has its own notebook (made when
+   you first add from it); several topics can share one. Close reading adds to the notebook used last. ---- */
+Object.assign(ZH, {"Notebook": "笔记本", "Add to notebook": "加入笔记本", "In notebook": "已在笔记本", "Added to": "已加入", "Removed from": "已移出",
+  "Notebooks": "笔记本", "This topic's notebook": "这个话题的笔记本", "Use for this topic": "用于这个话题", "New notebook": "新建笔记本",
+  "Rename": "重命名", "Notebook name": "笔记本名字", "Notebook: where added passages go": "笔记本：加入的段落放在这里",
+  "Close reading adds to": "精读时加入到", "Search quote": "检索引文", "Write a note; it goes into the notebook with the quote…": "写笔记，会和引文一起存进笔记本…", "No notebook yet": "还没有笔记本", "Remove from notebook": "移出笔记本"});
+let NB = {notebooks: [], last: ""};
+const BMK = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg>`;
+const nbTopic = () => TASK === "search" && res && res.history_id ? res.history_id : "";
+const nbById = id => NB.notebooks.find(n => n.id === id) || null;
+/* The notebook adds go to now: in a search, the topic's own (null until the first add makes it); else the last used. */
+function nbCur() {
+  const h = nbTopic();
+  if (h) return NB.notebooks.find(n => (n.topics || []).includes(h)) || null;
+  return nbById(NB.last) || NB.notebooks[NB.notebooks.length - 1] || null;
+}
+const qkey = s => { let h = 0; for (const c of cleanMd(s || "").replace(/\s+/g, " ").trim()) h = (h * 31 + c.charCodeAt(0)) | 0; return (h >>> 0).toString(36); };
+const nbSrc = (f, p) => f.mine ? "m:" + f.mark_id : f.hid ? "a:" + p.id + ":" + f.hid : "q:" + p.id + ":" + qkey(f.quote);
+const nbHasRef = ref => { const x = mpFinding(ref); return x ? nbHas(nbSrc(x.f, x.p)) : null; };
+const nbHas = src => { const n = nbCur(); return n ? n.items.find(it => it.src === src) || null : null; };
+function nbBtn(f, p) {
+  if (!p) return "";
+  const on = !!nbHas(nbSrc(f, p)), lab = t(on ? "Remove from notebook" : "Add to notebook");
+  return `<button class="fnb${on ? " on" : ""}" type="button" title="${esc(lab)}" aria-label="${esc(lab)}" aria-pressed="${on}">${BMK}</button>`;
+}
+async function loadNB() { NB = await fetch("/api/notebooks").then(r => r.json()).catch(() => NB); renderNBbtn(); renderNBD(); }
+const nbJSON = (url, body) => fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body || {})}).then(r => r.json());
+async function nbEnsure() {
+  let n = nbCur(); if (n) return n;
+  const h = nbTopic();
+  n = h ? await nbJSON("/api/notebooks/topic", {hid: h, name: res.claim.slice(0, 60)}) : await nbJSON("/api/notebooks", {name: t("Notebook")});
+  await loadNB(); return nbById(n.id);
+}
+async function nbToggle(f, p, note) {
+  const src = nbSrc(f, p), had = nbHas(src);
+  if (had) { const n = nbCur(); await nbJSON(`/api/notebooks/${n.id}/items/${had.id}/delete`); toast(t("Removed from") + " " + n.name, 1800); }
+  else {
+    const n = await nbEnsure();
+    await nbJSON(`/api/notebooks/${n.id}/items`, {src, text: cleanMd(f.quote), page: f.page, kind: f.stance || KSTANCE[f.kind] || "", note: note != null ? note : f.mynote || "",
+      from: f.mine ? "mine" : f.hid ? "closeread" : "search", paper_id: p.id, pdf: p.pdf, title: p.title || p.file, authors: p.authors || "", year: p.year || ""});
+    toast(t("Added to") + " " + n.name, 1800);
+  }
+  await loadNB(); refreshPaper();
+}
+/* The highlight the popup is about, as a card would see it (finding + paper). */
+function mpFinding(ref) {
+  const it = mpItem(ref); if (!it || !curPaper) return null;
+  if (ref.type === "q" || ref.type === "s") return {f: it, p: curPaper.paper};
+  const f = curPaper.view.find(x => ref.type === "m" ? x.mine && x.mark_id === ref.id : x.hid === ref.id);
+  return {f: f || (ref.type === "m" ? markToFinding(it, curPaper.paper) : {hid: it.id, quote: it.quote, page: it.page, kind: it.kind, stance: KSTANCE[it.kind], mynote: it.mynote}), p: curPaper.paper};
+}
+function nbPopBtn(ref) {
+  const x = mpFinding(ref); if (!x) return "";
+  const on = !!nbHas(nbSrc(x.f, x.p)), n = nbCur();
+  return `<button type="button" class="nbadd" data-act="nb" aria-pressed="${on}" title="${esc(n ? n.name : t("Notebook"))}">${on ? "✓ " + t("In notebook") : "＋ " + t("Add to notebook")}</button>`;
+}
+function renderNBbtn() {
+  const n = nbCur(), b = $("#nbbtn"); if (!b) return;
+  renderNBD();
+  b.innerHTML = `${BMK}<span class="nbn">${esc(n ? n.name : t("Notebook"))}</span>${n && n.items.length ? `<span>${n.items.length}</span>` : ""}`;
+}
+function renderNBpop() {
+  const h = nbTopic(), cur = nbCur();
+  $("#nbpop").innerHTML = `<div class="sc-h">${t(h ? "This topic's notebook" : "Close reading adds to")}</div>`
+    + (NB.notebooks.length ? [...NB.notebooks].reverse().map(n => `<button type="button" class="nbi" data-nb="${n.id}" aria-pressed="${!!cur && n.id === cur.id}">${esc(n.name)}<span class="c">${n.items.length}</span></button>`).join("")
+      : `<div class="sc-h">${t("No notebook yet")}</div>`)
+    + `<div class="sc-foot"><button type="button" data-nbact="new">＋ ${t("New notebook")}</button>${cur ? `<button type="button" data-nbact="ren">${t("Rename")}</button>` : ""}</div>`;
+}
+$("#nbpop").addEventListener("toggle", e => { if (e.newState === "open") { renderNBpop(); const r = ($("#nbname") || $("#nbbtn")).getBoundingClientRect(), P = $("#nbpop"); P.style.top = r.bottom + 6 + "px"; P.style.left = Math.max(8, Math.min(r.left, innerWidth - P.offsetWidth - 8)) + "px"; } });
+$("#nbpop").addEventListener("click", async e => {
+  const i = e.target.closest("[data-nb]"), a = e.target.closest("[data-nbact]");
+  if (i) await nbJSON(`/api/notebooks/${i.dataset.nb}/bind`, {hid: nbTopic()});
+  else if (a && a.dataset.nbact === "new") {
+    const name = prompt(t("Notebook name"), h0()); if (!name) return;
+    const n = await nbJSON("/api/notebooks", {name}); await nbJSON(`/api/notebooks/${n.id}/bind`, {hid: nbTopic()});
+  } else if (a && a.dataset.nbact === "ren") {
+    const n = nbCur(), name = prompt(t("Notebook name"), n.name); if (!name) return;
+    await nbJSON(`/api/notebooks/${n.id}/rename`, {name});
+  } else return;
+  await loadNB(); renderNBpop(); refreshPaper();
+});
+const h0 = () => nbTopic() ? res.claim.slice(0, 60) : "";
+document.addEventListener("click", async e => {
+  const b = e.target.closest && e.target.closest(".finding .fnb"); if (!b || !curPaper) return;
+  e.stopPropagation();
+  const f = curPaper.view[+b.closest(".finding").dataset.k]; if (f) await nbToggle(f, curPaper.paper);
+}, true);
+
+/* The notebook drawer: a fourth column at the right that pushes the PDF over. The top-bar chip opens and closes it;
+   its header picks the notebook. Drag cards to reorder, click a quote to see it on the PDF, write a note under it. */
+let NBOPEN = false;
+try { NBOPEN = localStorage.getItem("qsNbOpen") === "1"; } catch (e) {}
+function setNBD(on) {
+  NBOPEN = on; document.body.classList.toggle("nb-open", on); $("#nbbtn").setAttribute("aria-expanded", on);
+  try { localStorage.setItem("qsNbOpen", on ? "1" : "0"); } catch (e) {}
+  renderNBD(); dispatchEvent(new Event("resize"));  // the PDF column changed width
+}
+const nbSrcLine = it => { const r = it.ref || {}; return [authShort(r.authors) || short(r.title), r.year].filter(Boolean).join(", "); };
+function renderNBD() {
+  const box = $("#nbd"); if (!box || !NBOPEN) return;
+  if (box.contains(document.activeElement) && document.activeElement.tagName === "TEXTAREA") return;  // never under the cursor
+  const n = nbCur();
+  box.innerHTML = `<div class="nbh">${BMK}<button type="button" id="nbname" popovertarget="nbpop"><span class="n">${esc(n ? n.name : t("Notebook"))}</span><span class="car">▾</span></button>
+      <button type="button" id="nbclose" aria-label="${t("Close")}" title="${t("Close")}">×</button></div>
+    ${n && n.topics.length > 1 ? `<div class="nbsub">${t("Shared by")} ${n.topics.length} ${t("topics")}</div>` : ""}
+    <div id="nblist">${n && n.items.length ? n.items.map(it => `<div class="nbc${it.id === NBsel ? " sel" : ""}" draggable="true" tabindex="0" data-it="${esc(it.id)}" title="${t("Drag, or select and press ↑ ↓, to reorder")}">
+        <div class="h">${it.kind && STANCE[it.kind] ? `<span class="tag ${esc(it.kind)}">${SL(it.kind)}</span>` : ""}<span class="src" data-nbgo title="${esc((it.ref || {}).title || "")}">${esc(nbSrcLine(it))}</span>${it.page ? `<span class="pg">p.${it.page}</span>` : ""}
+          <button type="button" class="nbx" aria-label="${t("Remove from notebook")}" title="${t("Remove from notebook")}">×</button></div>
+        <div class="q" data-nbgo>${fmtQuote(it.text)}</div>
+        <textarea rows="1" placeholder="${t("Write a note…")}" aria-label="${t("Note")}">${esc(it.note || "")}</textarea></div>`).join("")
+      : `<div class="empty">${t("Click the bookmark on a quote or highlight to keep it here.")}</div>`}</div>`;
+  box.querySelectorAll("textarea").forEach(grow);
+}
+$("#nbbtn").addEventListener("click", () => setNBD(!NBOPEN));
+const nbItem = el => { const n = nbCur(), c = el.closest(".nbc"); return n && c ? {n, it: n.items.find(x => x.id === c.dataset.it), c} : null; };
+$("#nbd").addEventListener("click", async e => {
+  if (e.target.closest("#nbclose")) { setNBD(false); return; }
+  const x = nbItem(e.target); if (!x || !x.it) return;
+  if (e.target.closest(".nbx")) { await nbJSON(`/api/notebooks/${x.n.id}/items/${x.it.id}/delete`); await loadNB(); refreshPaper(); return; }
+  if (e.target.closest("[data-nbgo]")) {
+    nbGo(x.it);
+  }
+});
+/* A notebook card opens its passage the way its own card would: the paper in the middle column, the passage
+   highlighted on the PDF. In a search that has the paper, it stays in the search; otherwise the paper opens in Close read. */
+async function nbGo(it) {
+  const pid = it.paper_id, sq = x => cleanMd(x || "").replace(/\s+/g, " ").trim(), q = sq(it.text);
+  const match = view => view.findIndex(f => it.src.startsWith("m:") ? f.mine && "m:" + f.mark_id === it.src
+    : it.src.startsWith("a:") ? !!f.hid && it.src.endsWith(":" + f.hid) : sq(f.quote) === q);
+  const go = k => { showFinding(k); requestAnimationFrame(() => document.querySelector(`#c2 .finding[data-k="${k}"]`)?.scrollIntoView({block: "center"})); };
+  if (TASK === "read" && it.src.startsWith("q:") && SRCH && SRCH.res) setTask("search");  // a search quote goes back to the search it came from, if that paper is there
+  if (TASK === "search" && res) {
+    const i = papers.findIndex(p => p.paper.id === pid);
+    if (i >= 0) {
+      if (curPaper !== papers[i]) selectPaper(i, false);
+      const k = match(curPaper.view); if (k >= 0) { go(k); return; }
+    }
+  }
+  if (!(CR && CR.paper.id === pid)) {
+    const sp = papers.find(p => p.paper.id === pid), row = LIB.find(r => r.id === pid);
+    const paper = sp ? sp.paper : row ? docOf(row) : {id: pid, pdf: it.pdf, title: (it.ref || {}).title, authors: (it.ref || {}).authors, year: (it.ref || {}).year};
+    if (TASK !== "read") setTask("read", true);
+    await openDoc(paper);
+  }
+  if (!CR) return;
+  CR.tab = "hl"; CR.only = null; renderCR();
+  const k = match(curPaper.view);
+  if (k >= 0) go(k); else showSpot(CR.paper, it.page || 1, q);
+}
+let NBtimer = null, NBsel = null;
+/* Select a card (click it), then ↑ ↓ move it; the new order is saved at once. */
+async function nbSaveOrder() {
+  const n = nbCur(), ids = [...$("#nblist").querySelectorAll(".nbc")].map(el => el.dataset.it);
+  n.items.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+  await nbJSON(`/api/notebooks/${n.id}/order`, {ids});
+}
+$("#nbd").addEventListener("focusin", e => {
+  const c = e.target.closest(".nbc"); if (!c) return;
+  NBsel = c.dataset.it; $("#nbd").querySelectorAll(".nbc.sel").forEach(el => el !== c && el.classList.remove("sel")); c.classList.add("sel");
+});
+$("#nbd").addEventListener("mousedown", e => { const c = e.target.closest(".nbc"); if (c && !e.target.closest("textarea, button")) c.focus({preventScroll: true}); });
+$("#nbd").addEventListener("keydown", e => {
+  const c = e.target.closest && e.target.closest(".nbc");
+  if (!c || e.target !== c || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+  e.preventDefault();
+  const sib = e.key === "ArrowUp" ? c.previousElementSibling : c.nextElementSibling; if (!sib) return;
+  e.key === "ArrowUp" ? sib.before(c) : sib.after(c);
+  c.focus(); c.scrollIntoView({block: "nearest"});
+  clearTimeout(c._ord); c._ord = setTimeout(nbSaveOrder, 300);
+});
+$("#nbd").addEventListener("input", e => {
+  if (e.target.tagName !== "TEXTAREA") return;
+  grow(e.target); const x = nbItem(e.target); if (!x) return;
+  clearTimeout(NBtimer); NBtimer = setTimeout(() => { x.it.note = e.target.value; nbJSON(`/api/notebooks/${x.n.id}/items/${x.it.id}/note`, {note: e.target.value}); }, 600);
+});
+let NBdrag = null;
+$("#nbd").addEventListener("dragstart", e => { const c = e.target.closest && e.target.closest(".nbc"); if (!c || e.target.tagName === "TEXTAREA") return; NBdrag = c; c.classList.add("drag"); e.dataTransfer.effectAllowed = "move"; });
+$("#nbd").addEventListener("dragover", e => {
+  const c = e.target.closest(".nbc"); if (!NBdrag || !c) return;
+  e.preventDefault();
+  $("#nbd").querySelectorAll(".over-top, .over-bot").forEach(el => el.classList.remove("over-top", "over-bot"));
+  if (c !== NBdrag) { const r = c.getBoundingClientRect(); c.classList.add(e.clientY < r.top + r.height / 2 ? "over-top" : "over-bot"); }
+});
+$("#nbd").addEventListener("drop", async e => {
+  const c = e.target.closest(".nbc"); if (!NBdrag || !c) return;
+  e.preventDefault();
+  if (c !== NBdrag) c.classList.contains("over-top") ? c.before(NBdrag) : c.after(NBdrag);
+  await nbSaveOrder();
+});
+$("#nbd").addEventListener("dragend", () => { if (NBdrag) NBdrag.classList.remove("drag"); NBdrag = null; $("#nbd").querySelectorAll(".over-top, .over-bot").forEach(el => el.classList.remove("over-top", "over-bot")); });
+Object.assign(ZH, {"Drag, or select and press ↑ ↓, to reorder": "拖动，或选中后按 ↑ ↓ 调整顺序", "Shared by": "共用于", "topics": "个话题", "Click the bookmark on a quote or highlight to keep it here.": "点引文或高亮上的书签，把它留在这里。"});
+if (NBOPEN) setNBD(true);
+loadNB();
 /* ---- Notes on a document: a free note, figures framed on the PDF (page + box, drawn from the PDF each time,
    never saved as pictures), the cover, and the notes under highlights. All local, no tokens. ---- */
 const docSave = body => fetch("/api/docnotes/" + CR.paper.id, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)})
@@ -2856,7 +3155,7 @@ function renderLib() {
   $("#lchips").innerHTML = chips.join("");
   const multi = new Set(rows.map(dkey)).size > 1;
   $("#llist").innerHTML = rows.map(r => `<button type="button" class="li" data-id="${r.id}" aria-current="${CR && CR.paper.id === r.id}">${esc(r.title || r.filename)}
-    <span class="m">${rtagsOf(r)}${multi ? `<span class="ftag" title="${esc(dkey(r) || rootName(r))}">${esc(dlabel(r))}</span>` : ""}${r.pages || "?"} ${t("pages")} · ${fmtK(r.words)} ${t("words")}${r.read ? ` · <span class="rd">${t("close-read")}</span>` : ""}${scopeKinds().length > 1 ? ` · ${t(r.kind === "report" ? "Report" : "Paper")}` : ""}</span></button>`).join("")
+    ${citeShort(r) ? `<span class="ci">${esc(citeShort(r))}</span>` : ""}<span class="m">${rtagsOf(r)}${multi ? `<span class="ftag" title="${esc(dkey(r) || rootName(r))}">${esc(dlabel(r))}</span>` : ""}${r.pages || "?"} ${t("pages")} · ${fmtK(r.words)} ${t("words")}${r.read ? ` · <span class="rd">${t("close-read")}</span>` : ""}${scopeKinds().length > 1 ? ` · ${t(r.kind === "report" ? "Report" : "Paper")}` : ""}</span></button>`).join("")
     || `<div class="li m">${t(MODE === "report" ? "No reports indexed yet" : "No papers indexed yet")}</div>`;
 }
 $("#llist").addEventListener("click", e => { const b = e.target.closest(".li[data-id]"); if (b) openDoc(docOf(LIB.find(r => r.id === +b.dataset.id))); });
@@ -3017,14 +3316,14 @@ function renderCR0() {
         <button type="button" class="primary" id="crgo">${t("Close read")}</button><p class="crfoot">${est}</p></div>`)
       + V.map((f, k) => CR.only && (CR.only === "sov" ? !f.sov : (f.sov || f.stance !== CR.only)) ? "" : `<div class="finding ${f.stance}${f.mine ? " mine" : ""}${f.sov ? " sov" : ""}" data-k="${k}">
         <div class="h">${f.sov ? `<span class="tag ${f.stance} sovtag">${SL(f.stance)}</span><span class="sovtopic" title="${esc(t("From the search") + ": " + f.claim)}">${esc(f.topic)}</span>` : `<span class="tag ${f.stance}">${f.mine ? SL(f.stance) : t(KLABEL[f.kind])}</span>`}${f.mine ? `<span class="minetag">${t("My highlights")}</span>` : ""}${f.importance === "high" ? `<span class="imp" title="${t("key")}">★</span>` : ""}
-          ${f.mine || f.hid ? `<button class="fnote" type="button" title="${t("Note, color, range")}">✎</button>` : ""}${f.mine ? `<button class="mdel" type="button" data-id="${esc(f.mark_id)}" title="${t("Delete this highlight")}">×</button>` : ""}</div>
+          ${f.mine || f.hid ? `<button class="fnote" type="button" title="${t("Note, color, range")}">✎</button>` : ""}${nbBtn(f, p)}${f.mine ? `<button class="mdel" type="button" data-id="${esc(f.mark_id)}" title="${t("Delete this highlight")}">×</button>` : ""}</div>
         <div class="quote">${fmtQuote(f.quote)}</div>
         ${f.sov ? (f.note ? `<div class="note">${esc(f.note)}</div>` : "") : f.point || f.note ? `<div class="aicmt" aria-label="${t("AI comment")}"><span class="ai">AI</span>${f.point ? `<b>${esc(f.point)}</b>` : ""}${f.point && f.note ? " " : ""}${f.note ? esc(f.note) : ""}</div>` : ""}
         ${f.mynote ? `<div class="mynote">${esc(f.mynote)}</div>` : ""}
       </div>`).join("")
       + (r && !V.length ? `<div class="crcta">${t("No highlights")}</div>` : "");
   }
-  $("#c2").innerHTML = `<h2 title="${esc(p.source || p.pdf || p.file || "")}">${esc(p.title || p.file)}</h2>${metaHTML()}
+  $("#c2").innerHTML = `<h2 title="${esc(p.source || p.pdf || p.file || "")}">${esc(p.title || p.file)}</h2>${citeShort(p) ? `<div class="cite">${esc(citeShort(p))}</div>` : ""}${metaHTML()}
     <div class="crtabs" role="tablist" aria-label="${t("Close reading")}">${tb("sum", t("Intro"))}${tb("hl", t("Highlights"))}${tb("notes", t("Notes"))}${tb("terms", t("Terms"))}${sovBtn()}</div>
     <div role="tabpanel">${body}</div>
     ${r && !CR.job ? `<p class="crfoot">${esc(r.model || r.backend)} · ${r.seconds} s · ${fmtK(r.tokens.total)} tok<button type="button" id="crgo">${t("Read again")}</button></p>` : ""}`;
