@@ -88,6 +88,14 @@ Each workspace can have its own close-read prompt. Open the scope menu at the to
 
 <p align="center"><img src="Assets/use/prompt-editor.en.png" width="60%" alt="The workspace card with its Close-read prompt button, and the prompt editor below it with the Highlights and Introduction card tabs"></p>
 
+### Switch between Claude and Codex, and watch your usage
+
+Click the model label at the bottom left (for example `[sonnet | medium]`) to open the picker. **Engine** switches between Claude and Codex in one click. Search, close reading and chat use the same prompts on both, including a workspace's own close-read prompt, so nothing needs setting up again. Below it, pick the model and the effort. The Codex models come from the Codex CLI itself, so a new model shows up without updating QuoteSight.
+
+The status bar shows the usage of the engine you picked: the 5-hour and weekly windows of your Claude or Codex plan, and the time until each resets. When one engine is close to its limit, switch to the other and keep working.
+
+<p align="center"><img src="Assets/use/engine-switch.en.png" width="100%" alt="The picker opened from the status bar: Engine with Codex selected, the Codex models with gpt-6.2-sol selected, and the effort levels; the status bar below shows the Codex 5-hour and weekly usage"></p>
+
 ## Workspaces: organize papers by the work you use them for
 
 <!-- GIF: create a workspace, add a folder, write a tag rule, narrow the scope. -->
@@ -179,7 +187,7 @@ For the AI features, install one of these and log in once from a terminal:
 
 QuoteSight uses your existing login or subscription, so you need no API key.
 
-To switch between Claude or Codex models, change `claude_model` or `codex_model` in the settings.
+To switch between Claude and Codex or between their models, use the picker in the status bar (see [Switch between Claude and Codex](#switch-between-claude-and-codex-and-watch-your-usage)). The model and effort you pick are saved as `claude_model`, `codex_model` and their `_effort` settings, and QuoteSight remembers the engine you used last.
 
 </details>
 

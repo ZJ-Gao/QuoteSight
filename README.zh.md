@@ -88,6 +88,14 @@ https://github.com/user-attachments/assets/ec4061db-249d-4a06-9734-713ab81bf8a1
 
 <p align="center"><img src="Assets/use/prompt-editor.zh.png" width="60%" alt="工作区卡片上的精读 prompt 按钮，下面是 prompt 编辑框，有高亮和简介卡片两个标签"></p>
 
+### 一键切换 Claude 和 Codex，额度看得见
+
+点左下角的模型标签（比如 `[sonnet | medium]`）打开选择框。**引擎**一栏点一下，就在 Claude 和 Codex 之间切换。检索、精读和聊天在两边用的是同一套 prompt，工作区自己的精读 prompt 也照样生效，不用重新设置。下面再选模型和强度。Codex 的模型列表直接来自 Codex CLI，出了新模型不用更新 QuoteSight 也能选。
+
+状态栏显示的是当前引擎的额度：你 Claude 或 Codex 订阅的 5 小时和每周用量，以及离重置还有多久。一边快用完了，就切到另一边接着用。
+
+<p align="center"><img src="Assets/use/engine-switch.zh.png" width="100%" alt="从状态栏打开的选择框：引擎选了 Codex，模型选了 gpt-6.2-sol，下面是强度；底部状态栏显示 Codex 的 5 小时和每周额度"></p>
+
 ## 工作区：按你在做的事来组织文献
 
 <!-- GIF：新建工作区、加入文件夹、写一条标签规则、缩小范围。 -->
@@ -179,7 +187,7 @@ QuoteSight 原生适配的是 **Claude Code**，所以我们也推荐用它。**
 
 QuoteSight 直接用你现有的登录和订阅，不需要 API key。
 
-想在 Claude 或 Codex 的不同模型之间切换，改设置里的 `claude_model` 或 `codex_model` 就行。
+想在 Claude 和 Codex 之间，或者在它们的不同模型之间切换，用状态栏的选择框就行（见上面的“一键切换 Claude 和 Codex”）。选的模型和强度会存进设置里的 `claude_model`、`codex_model` 和对应的 `_effort`，上次用的引擎 QuoteSight 也会记住。
 
 </details>
 
