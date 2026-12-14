@@ -46,7 +46,7 @@ DEFAULTS = {
         "claude_model": "sonnet",
         "claude_effort": "medium",
         "claude_vocab_model": "haiku",
-        "codex_model": "",
+        "codex_model": "gpt-6.2-sol",
         "codex_effort": "medium",
         "codex_vocab_model": "",
     },

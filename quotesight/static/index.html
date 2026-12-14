@@ -228,6 +228,10 @@ body.dragging iframe, body.dragging canvas { pointer-events: none; }
 #toast.on { opacity: 1; }
 .card.sel { background: var(--sel); border-color: var(--line); }
 .card .t { font-weight: 600; font-size: 13px; line-height: 1.35; }
+.li .ci { display: block; font-size: 11.5px; font-weight: 400; color: var(--muted); margin-top: 3px; }
+.card .ci { font-size: 11.5px; font-weight: 400; color: var(--muted); margin-top: 3px; }
+#c2 .cite { font-size: 12.5px; font-weight: 400; color: var(--muted); margin: -2px 0 4px; }
+.card .f:empty { display: none; }
 .card .f { color: var(--muted); font-size: 11.5px; margin-top: 2px; word-break: break-all; }
 .tags { display: flex; gap: 4px; margin-top: 5px; flex-wrap: wrap; align-items: center; }
 .tag { font-size: 11px; border-radius: 4px; padding: 0 6px; }
@@ -992,6 +996,9 @@ const $ = s => document.querySelector(s);
 const esc = s => (s || "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 const short = f => (f || "").replace(/_reading_notes_and_lit\w*$/, "").replace(/_/g, " ");
 const authShort = a => { if (!a) return ""; const L = a.split("; ").map(x => x.split(",")[0]); return L.length === 1 ? L[0] : L.length === 2 ? L[0] + " and " + L[1] : L[0] + " et al."; };
+/* In-text citation, e.g. "Sweet et al., 2016": the vault's file name already has this form; otherwise authors + year. */
+const citeShort = p => { if (!p) return ""; const m = (p.file || p.filename || "").replace(/\.pdf$/i, "").match(/^(.+?,\s*\d{4}[a-z]?)(?![\d])/);
+  if (m) return m[1]; const a = authShort(p.authors), y = String(p.year || "").match(/\d{4}/); return a ? a + (y ? ", " + y[0] : "") : ""; };
 const authLong = a => { if (!a) return ""; const L = a.split("; "); return L.length > 6 ? L.slice(0, 6).join("; ") + "; et al." : L.join("; "); };
 const STANCE = {support: "supports", refute: "refutes", context: "context", match: "match", core: "Core claim", method: "Method & evidence", notable: "Notable"};
 const SL = k => t(STANCE[k]);
@@ -1062,7 +1069,7 @@ const ZH = {
   "Delete": "删除", "Nothing archived": "没有归档的记录",
   "Delete this search? (It moves to data/history/trash, where you can recover it by hand.)": "删除这条搜索记录？（移到 data/history/trash，需要时可以手动找回）",
   "Vocabulary": "生词库", "Core": "核心", "Method": "方法", "From the search": "来自检索", "Search highlights": "叠加检索高亮", "Overlay the highlights of an earlier search on this PDF": "把以前某次检索的高亮叠加到这份 PDF 上",
-  "Overlay the quotes of a search that used this file": "叠加一次用到这个文件的检索", "None": "不叠加", "No earlier search quoted this file yet.": "还没有哪次检索引用过这个文件。", "Model": "模型", "Effort": "强度", "Model and effort": "模型和强度", "Could not save the setting": "设置没能保存",
+  "Overlay the quotes of a search that used this file": "叠加一次用到这个文件的检索", "None": "不叠加", "No earlier search quoted this file yet.": "还没有哪次检索引用过这个文件。", "Model": "模型", "Effort": "强度", "Engine": "引擎", "Model and effort": "模型和强度", "Could not save the setting": "设置没能保存",
   "Used by search, close reading and chat. Higher effort and larger models are slower and use more of your usage limit.": "检索、精读和聊天都用这个设置。强度越高、模型越大，越慢，也越费额度。", "Queries": "检索词", "Discuss these results": "围绕这些结果讨论", "Continue the discussion": "继续讨论", "Discuss": "讨论",
   "Claude has your topic and the {n} quotes found as background; numbers like [3] link to a quote.": "Claude 已经知道你的话题和检索到的 {n} 句原文；回答里的 [3] 这类编号可以点开对应原文。",
   "Ask about these results (Enter to send, Shift+Enter for a new line)": "就这些结果提问（回车发送，Shift+回车换行）", "Send": "发送",
@@ -1438,10 +1445,13 @@ let moreDone = false, res = null, papers = [], filter = "all", curPaper = null, 
 function setHud(h) {
   if (!h) return;
   lastHud = h;
-  const L = h.limits || {};
+  const L = (h.limits_by ? h.limits_by[llmBackend()] : h.limits) || {};
   for (const [k, id] of [["five_hour", "5"], ["seven_day", "7"]]) {
     const w = L[k];
-    if (!w || w.used == null) continue;
+    if (!w || w.used == null) {  /* no reading yet for this engine */
+      $("#h" + id).textContent = "–"; $("#m" + id).querySelector("i").style.width = "0"; $("#m" + id).className = "tbar"; $("#r" + id).textContent = "";
+      continue;
+    }
     const pct = Math.round(w.used * 100);
     $("#h" + id).textContent = pct + "%";
     const m = $("#m" + id);
@@ -1467,7 +1477,9 @@ function renderLlmPop() {
   const b = llmBackend(), ch = (CFG.choices || {})[b]; if (!ch) { $("#llmpop").innerHTML = ""; return; }
   const cur = CFG.models[b], eff = (CFG.efforts || {})[b];
   const row = (kind, list, on) => list.map(v => `<button type="button" data-${kind}="${v}" aria-pressed="${v === on}">${esc(v)}</button>`).join("");
-  $("#llmpop").innerHTML = (ch.models.length ? `<div class="sc-h">${t("Model")}</div><div class="lp-row">${row("model", ch.models, cur)}</div>` : "")
+  const bs = CFG.backends || [];
+  $("#llmpop").innerHTML = (bs.length > 1 ? `<div class="sc-h">${t("Engine")}</div><div class="lp-row">${bs.map(x => `<button type="button" data-backend="${x.name}" aria-pressed="${x.name === b}">${esc(x.label)}</button>`).join("")}</div>` : "")
+    + (ch.models.length ? `<div class="sc-h">${t("Model")}</div><div class="lp-row">${row("model", ch.models, cur)}</div>` : "")
     + `<div class="sc-h">${t("Effort")}</div><div class="lp-row">${row("effort", ch.efforts, eff)}</div>`
     + `<p class="lp-hint">${t("Used by search, close reading and chat. Higher effort and larger models are slower and use more of your usage limit.")}</p>`;
 }
@@ -1475,6 +1487,12 @@ $("#llmpop").addEventListener("toggle", e => { if (e.newState !== "open") return
   const r = $("#llmbtn").getBoundingClientRect(), p = $("#llmpop");
   p.style.left = r.left + "px"; p.style.top = (r.top - p.offsetHeight - 6) + "px"; });
 $("#llmpop").addEventListener("click", async e => {
+  const eng = e.target.closest("button[data-backend]");
+  if (eng) {  /* switch engine in one click: same depth (precise/broad), same prompts */
+    const m = $("#mode").value, dep = m.includes(":") ? ":" + m.split(":")[1] : "";
+    $("#mode").value = eng.dataset.backend + dep; $("#mode").onchange(); renderLlmPop();
+    $("#llmpop").style.top = ($("#llmbtn").getBoundingClientRect().top - $("#llmpop").offsetHeight - 6) + "px"; return;
+  }
   const b = e.target.closest("button[data-model], button[data-effort]"); if (!b) return;
   const body = {backend: llmBackend()}; if (b.dataset.model) body.model = b.dataset.model; else body.effort = b.dataset.effort;
   const c = await fetch("/api/settings/llm", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)}).then(r => r.ok ? r.json() : null).catch(() => null);
@@ -1518,7 +1536,7 @@ function renderRecent() {
   const rows = LIB.filter(r => r.opened && (!q || [r.title, r.filename].join(" ").toLowerCase().includes(q)))
     .filter((r, i, a) => a.findIndex(x => x.id === r.id) === i).sort((a, b) => b.opened - a.opened);
   $("#hlist").innerHTML = rows.map(r => `<div class="hi" data-doc="${r.id}" role="button" tabindex="0"><div class="c">${esc(r.title || r.filename)}</div>
-    <div class="m">${new Date(r.opened * 1000).toLocaleString([], {month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit"})}${r.read ? " · " + t("close-read") : ""}</div></div>`).join("")
+    <div class="m">${citeShort(r) ? esc(citeShort(r)) + " · " : ""}${new Date(r.opened * 1000).toLocaleString([], {month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit"})}${r.read ? " · " + t("close-read") : ""}</div></div>`).join("")
     || `<div class="hi m">${t("No file opened yet")}</div>`;
 }
 $("#hlist").addEventListener("click", e => {
@@ -1654,14 +1672,16 @@ function renderList() {
       const st = [...new Set(p.findings.map(f => f.stance))];
       return `<div class="card" data-i="${i}">
         <div class="t">${esc(p.paper.title || p.paper.file)}</div>
-        <div class="f">${p.paper.authors ? esc(authShort(p.paper.authors)) + (p.paper.journal ? " · " + esc(p.paper.journal) : "") + (p.paper.year ? " · " + esc(p.paper.year) : "") : esc(p.paper.file)}</div>
+        ${citeShort(p.paper) ? `<div class="ci">${esc(citeShort(p.paper))}</div>` : ""}
+        <div class="f">${p.paper.journal ? esc(p.paper.journal) : citeShort(p.paper) ? "" : esc(p.paper.file)}</div>
         <div class="tags">${(res.kinds || []).length > 1 || res.scope === "both" ? `<span class="tag kind">${t(p.paper.kind === "report" ? "Report" : "Paper")}</span>` : ""}${st.map(s => `<span class="tag ${s}">${SL(s)}</span>`).join("")}${isBoost(p) ? `<span class="rk star">★</span>` : ""}${p.score10 != null ? `<span class="rk" title="${t("Overall relevance: whole-paper retrieval share, the model's quote relevance (plus similarity adjusted toward the papers you marked), each scaled to 0 to 1, averaged and multiplied by 10")}">${p.score10.toFixed(1)} / 10</span>` : ""}${p.move ? `<span class="rk mv ${p.move > 0 ? "up" : "down"}">${p.move > 0 ? "↑" : "↓"}${Math.abs(p.move)}</span>` : ""}
           ${(() => { const n = marks.filter(m => m.pdf === p.paper.pdf).length; return n ? `<span class="minetag">${t("My highlights")} ${n}</span>` : ""; })()}</div>
       </div>`;
     }).join("");
   const exList = papers.map((p, i) => ({p, i})).filter(({p}) => p.extra).map(({p, i}) => `<div class="card extra" data-i="${i}">
         <div class="t">${esc(p.paper.title || p.paper.file)}</div>
-        <div class="f">${p.paper.authors ? esc(authShort(p.paper.authors)) + (p.paper.journal ? " · " + esc(p.paper.journal) : "") + (p.paper.year ? " · " + esc(p.paper.year) : "") : esc(p.paper.file)}</div>
+        ${citeShort(p.paper) ? `<div class="ci">${esc(citeShort(p.paper))}</div>` : ""}
+        <div class="f">${p.paper.journal ? esc(p.paper.journal) : citeShort(p.paper) ? "" : esc(p.paper.file)}</div>
         <div class="tags"><button type="button" class="xadd" data-i="${i}">${t("Add to results")}</button></div></div>`).join("");
   const more = res && res.claim && !res.marksView
     ? `<div class="moreh">${exList ? t("More related papers (not screened by the model)") : ""}</div>${exList}<button type="button" id="moreBtn">${t(moreDone ? "Even more related papers" : "More related papers")}</button>` : "";
@@ -1778,6 +1798,7 @@ function selectPaper(i, show = true) {
   curPaper.view = [...curPaper.findings, ...mine];
   $("#c2").innerHTML = `
     <h2>${esc(p.title || p.file)}</h2>
+    ${citeShort(p) ? `<div class="cite">${esc(citeShort(p))}</div>` : ""}
     ${p.authors ? `<div class="auth">${esc(authLong(p.authors))}</div>` : ""}
     <div class="sub">${[p.journal ? "<i>" + esc(p.journal) + "</i>" : "", p.year ? esc(p.year) : "", p.doi ? `<a href="https://doi.org/${esc(p.doi)}" target="_blank">doi:${esc(p.doi)}</a>` : ""].filter(Boolean).join(" · ")}</div>
     <div class="actions">
@@ -2441,7 +2462,8 @@ for (const [id, key] of [["smax", "qsMax"], ["sper", "qsPer"], ["srel", "qsMinRe
 { let v = "system"; try { v = localStorage.getItem("quotesightTheme") || "system"; } catch (e) {} setTheme(v); }
 $("#lang").onclick = () => setLang(LANG === "zh" ? "en" : "zh");
 $("#q").addEventListener("keydown", e => { if (e.key === "Enter" && !$("#go").disabled) search(); });
-$("#mode").onchange = () => { setModelLabel($("#mode").value); try { localStorage.setItem("qsMode", $("#mode").value); } catch (e) {} };
+$("#mode").onchange = () => { setModelLabel($("#mode").value);
+  fetch("/api/hud").then(r => r.json()).then(setHud).catch(() => {}); try { localStorage.setItem("qsMode", $("#mode").value); } catch (e) {} };
 async function runUpdate() {
   $("#idxbar").hidden = true;
   await fetch("/api/update", {method: "POST"});
@@ -3133,7 +3155,7 @@ function renderLib() {
   $("#lchips").innerHTML = chips.join("");
   const multi = new Set(rows.map(dkey)).size > 1;
   $("#llist").innerHTML = rows.map(r => `<button type="button" class="li" data-id="${r.id}" aria-current="${CR && CR.paper.id === r.id}">${esc(r.title || r.filename)}
-    <span class="m">${rtagsOf(r)}${multi ? `<span class="ftag" title="${esc(dkey(r) || rootName(r))}">${esc(dlabel(r))}</span>` : ""}${r.pages || "?"} ${t("pages")} · ${fmtK(r.words)} ${t("words")}${r.read ? ` · <span class="rd">${t("close-read")}</span>` : ""}${scopeKinds().length > 1 ? ` · ${t(r.kind === "report" ? "Report" : "Paper")}` : ""}</span></button>`).join("")
+    ${citeShort(r) ? `<span class="ci">${esc(citeShort(r))}</span>` : ""}<span class="m">${rtagsOf(r)}${multi ? `<span class="ftag" title="${esc(dkey(r) || rootName(r))}">${esc(dlabel(r))}</span>` : ""}${r.pages || "?"} ${t("pages")} · ${fmtK(r.words)} ${t("words")}${r.read ? ` · <span class="rd">${t("close-read")}</span>` : ""}${scopeKinds().length > 1 ? ` · ${t(r.kind === "report" ? "Report" : "Paper")}` : ""}</span></button>`).join("")
     || `<div class="li m">${t(MODE === "report" ? "No reports indexed yet" : "No papers indexed yet")}</div>`;
 }
 $("#llist").addEventListener("click", e => { const b = e.target.closest(".li[data-id]"); if (b) openDoc(docOf(LIB.find(r => r.id === +b.dataset.id))); });
@@ -3301,7 +3323,7 @@ function renderCR0() {
       </div>`).join("")
       + (r && !V.length ? `<div class="crcta">${t("No highlights")}</div>` : "");
   }
-  $("#c2").innerHTML = `<h2 title="${esc(p.source || p.pdf || p.file || "")}">${esc(p.title || p.file)}</h2>${metaHTML()}
+  $("#c2").innerHTML = `<h2 title="${esc(p.source || p.pdf || p.file || "")}">${esc(p.title || p.file)}</h2>${citeShort(p) ? `<div class="cite">${esc(citeShort(p))}</div>` : ""}${metaHTML()}
     <div class="crtabs" role="tablist" aria-label="${t("Close reading")}">${tb("sum", t("Intro"))}${tb("hl", t("Highlights"))}${tb("notes", t("Notes"))}${tb("terms", t("Terms"))}${sovBtn()}</div>
     <div role="tabpanel">${body}</div>
     ${r && !CR.job ? `<p class="crfoot">${esc(r.model || r.backend)} · ${r.seconds} s · ${fmtK(r.tokens.total)} tok<button type="button" id="crgo">${t("Read again")}</button></p>` : ""}`;
