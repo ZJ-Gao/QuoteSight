@@ -16,9 +16,19 @@ When you write, the draining part is remembering which paper said what and diggi
 
 **English** · [中文](README.zh.md)
 
-[Why QuoteSight](#the-ai-says-a-paper-supports-your-point-show-me-where) · [Use](#use) · [Workspaces](#workspaces-organize-papers-by-the-work-you-use-them-for) · [Install](#install) · [Privacy](#data-and-privacy) · [More details](#more-details)
+[Highlights](#highlights) · [Why QuoteSight](#the-ai-says-a-paper-supports-your-point-show-me-where) · [Use](#use) · [Workspaces](#workspaces-organize-papers-by-the-work-you-use-them-for) · [Install](#install) · [Privacy](#data-and-privacy) · [More details](#more-details)
 
 </div>
+
+## Highlights
+
+- **Close read with an AI beside you.** An introduction card and highlights of the core claims, methods and notable passages, each with a note, next to your own highlights and a vocabulary list.
+- **Search a topic in your own words.** Quotes that support your argument, refute it or give context, with a relevance score for each paper.
+- **A notebook for each topic.** Keep the quotes you want from a search or a close read, add your own note to each and put them in order, so the material is in one place when you come to the synthesis.
+- **The original sentence, highlighted in the PDF.** The AI's quotes and highlights are marked on the PDF page itself, so you see the original text at a glance. Each quote is a sentence from your own PDFs, matched against the text.
+- **A local index, built by a script.** A script on your computer extracts and indexes the text of your PDFs, with no AI and no tokens. Later close reads and topic searches build on it, so they use fewer tokens.
+- **Claude code or Codex, one click apart.** Both use the same prompts. Pick the model and effort, and the status bar shows the usage of the engine you picked. [More](#switch-between-claude-and-codex-and-watch-your-usage)
+- **Not only papers.** Change the close-read prompt to read a financial report, an industry report or a book.
 
 ## The AI says a paper supports your point. Show me where.
 
